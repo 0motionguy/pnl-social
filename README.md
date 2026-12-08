@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/brand/pnl-badge.png" alt="PNL" width="120" />
+  <img src="docs/media/banner.png" alt="PNL Social: a real trade, as a live case you can post anywhere" width="100%" />
 </p>
 
 <h1 align="center">PNL Social: live trade cases</h1>
@@ -12,15 +12,16 @@
 </p>
 
 <p align="center">
-  <a href="https://pnl.meme">pnl.meme</a> ·
+  <b><a href="https://cases.pnl.social">Live demo: cases.pnl.social</a></b> ·
   <a href="#run-it">Run it</a> ·
   <a href="#embed-a-case">Embed a case</a> ·
-  <a href="#how-coingecko-is-used">CoinGecko</a>
+  <a href="#how-coingecko-is-used">CoinGecko</a> ·
+  <a href="https://pnl.meme">pnl.meme</a>
 </p>
 
 <p align="center">
-  <img src="docs/media/case-page-live.png" alt="A live case: tvmx's JOB buy, marked to the market by CoinGecko as the page was opened" width="720" /><br />
-  <sub>tvmx's JOB buy on its own page, marked to CoinGecko's market cap on 8 December.</sub>
+  <img src="docs/media/case-page-live.png" alt="Aurelius's STONK buy on its own page, marked to CoinGecko's market cap, with its one-line reading and the CoinGecko credit under it" width="720" /><br />
+  <sub>Aurelius's STONK buy at <a href="https://cases.pnl.social/case/pump-aurelius-stonk">cases.pnl.social</a>, marked to CoinGecko's market cap on 9 December. Under the case: what the trade means, in one line that moves with the market.</sub>
 </p>
 
 ---
@@ -37,6 +38,9 @@ A **PNL case** is the trade itself, rendered as a 3D object:
 - **Live.** A Solana coin case reads the coin's market from **CoinGecko** every 10 seconds while it is on screen. The
   chart runs on from the trade to the latest price and the profit counts with it. A perps case follows the open position
   on Hyperliquid.
+- **Said in one line.** Under the case, a plain sentence says what the trade means, worked out from the case's own
+  figures and updated with every live read: "Aurelius bought STONK at a $44.2M market cap. At $57.1M, the $419K buy is
+  up $123K (+29%)."
 - **Six keys on the case itself**: BUY / SELL (or LONG / SHORT), PLAYER PASS, FOLLOW, COPY TRADER and SHARE. Each one
   takes the viewer to the place to act on what they just saw: the coin's trade ticket on PNL, the trader's page, copy
   trading.
@@ -54,10 +58,11 @@ published here, without that history, on 8 December. What it holds:
 | The keyed 3D case: the case grown at its foot with six physical keycaps (three.js), press, hover and keyboard focus | [`src/case/keyed.ts`](src/case/keyed.ts), [`src/case/keys.ts`](src/case/keys.ts) |
 | **Live CoinGecko marking** of Solana coin cases, with the chart joined to the coin's hourly candles since the trade | [`src/case/live-coin.ts`](src/case/live-coin.ts), [`src/market/`](src/market) |
 | **CoinGecko price paths**: each case's chart is built from CoinGecko 5-minute candles over the 24 hours before the trade | [`scripts/build-cases.ts`](scripts/build-cases.ts) |
+| **The one-line reading** of each case, recomputed from every live CoinGecko read | [`src/showcase/cases.ts`](src/showcase/cases.ts) (`meaning`) |
 | The embeddable case: a page made for `<iframe>`, allowed in any frame, keys open PNL in a new tab | [`src/pages/embed/case/[id].astro`](src/pages/embed/case/%5Bid%5D.astro) |
 | The Telegram post: the case straight on, LIVE opens it as a Mini App, BUY and SHARE under it | [`scripts/telegram-post.ts`](scripts/telegram-post.ts) |
 | The Discord card: the case's picture with its keys as Discord link buttons | [`src/case/keys-cases.ts`](src/case/keys-cases.ts) (`discordEmbed`) |
-| A small Cloudflare Worker that serves the site and a cached CoinGecko door for the browser | [`worker/index.ts`](worker/index.ts) |
+| A small Cloudflare Worker that serves the site and a cached CoinGecko door for the browser, live at [cases.pnl.social](https://cases.pnl.social) | [`worker/index.ts`](worker/index.ts), [`wrangler.jsonc`](wrangler.jsonc) |
 
 ## How CoinGecko is used
 
@@ -69,6 +74,9 @@ browser only talks to this site's own `/api/market/*` door, which calls CoinGeck
 | `GET /onchain/networks/solana/tokens/{mint}` | Price, market cap (FDV when the cap is not reported), 24 h volume, the coin's image. The case's NOW, its profit and its return are worked out from the market cap. | Every 10 s while a case is visible ([`live-coin.ts`](src/case/live-coin.ts)) |
 | `GET /onchain/networks/solana/tokens/{mint}/ohlcv/hour` | The hourly closes since the trade, joined to the case's chart so the line runs from the entry to the live price. | Once, when a case goes live |
 | `GET /onchain/networks/solana/tokens/{mint}/ohlcv/minute?aggregate=5` | The 24 hours of 5-minute closes before the trade: the chart each case is drawn with. | At build time ([`build-cases.ts`](scripts/build-cases.ts)) |
+
+Every coin case credits CoinGecko right under its figures ("Data provided by CoinGecko", linked), on its own page and
+inside every embed; a perps case credits Hyperliquid the same way.
 
 Two details that matter for memecoins:
 
@@ -112,15 +120,22 @@ Five real trades, published with their traders' public handles:
 
 ## Embed a case
 
-With `npm run dev` running, this frames Aurelius's STONK case from your machine; after `wrangler deploy`, put your
-Worker's address in place of `http://127.0.0.1:4321`.
+Paste this in any page to frame Aurelius's live STONK case from the demo site (a local build serves the same path at
+`http://127.0.0.1:4321`):
 
 ```html
-<iframe src="http://127.0.0.1:4321/embed/case/pump-aurelius-stonk"
-  width="420" height="640" style="border:0;max-width:100%" loading="lazy"
+<iframe src="https://cases.pnl.social/embed/case/pump-aurelius-stonk"
+  width="420" height="700" style="border:0;max-width:100%" loading="lazy"
   allow="clipboard-write; web-share" title="Aurelius's PNL case"></iframe>
 ```
 
+<p align="center">
+  <img src="docs/media/embed-hosts.png" alt="The same live embed framed by another site on a dark ground, a dark ground with ?theme=dark, and a light ground" width="860" /><br />
+  <sub>The live embed framed by another origin on three host grounds: dark, dark with <code>?theme=dark</code>, light.</sub>
+</p>
+
+- `?theme=dark` or `?theme=light` sets the caption's light to match the host page; without it the visitor's own setting
+  holds, and the caption keeps its own ground so it reads on any page.
 - The embed page is the only path any site may frame (`frame-ancestors *` on `/embed/*`, `'none'` everywhere else,
   see [`public/_headers`](public/_headers)).
 - Keys are real links (`<a target="_blank">`) laid over the 3D keycaps, so they work with a keyboard and a screen reader
@@ -157,10 +172,18 @@ npm run dev                   # http://127.0.0.1:4321
 | `npm run cases` | Rebuilds `src/case/trades.json` from `data/cases.seed.json` and CoinGecko candles |
 | `npm run stills` | Renders each case's picture (link previews, the front page); `-- --front` renders the straight-on Telegram picture |
 | `npm run build` then `npm run preview` | The production build on a local Cloudflare Worker |
-| `npm test` | The CoinGecko client's tests, offline: Demo pool path, Pro fallback, rate limits, mint checks |
+| `npm test` | The CoinGecko client's tests, offline: Demo pool path, Pro fallback, rate limits, redirects refused, mint checks |
 | `npm run check` | Type check |
 
-Deploying is `wrangler deploy` with `COINGECKO_API_KEY` set as a Worker secret.
+Deploying to your own Cloudflare account:
+
+```sh
+SITE_URL=https://cases.example.com npm run build   # the address share links, embed code and previews point at
+npx wrangler secret put COINGECKO_API_KEY          # the key lives only in the Worker
+npx wrangler deploy
+```
+
+Without `SITE_URL` a build points at the dev server, which is right for `npm run dev` and wrong for a deploy.
 
 ## Architecture
 
