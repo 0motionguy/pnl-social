@@ -14,7 +14,8 @@
 // upstream body.
 
 export type Plan = "pro" | "demo";
-export type CoinGeckoConfig = { key: string; plan: Plan; fetch?: typeof fetch };
+/** `poolBars`: read candles from the token's top pool even on a paid plan (what a Demo key always does) */
+export type CoinGeckoConfig = { key: string; plan: Plan; fetch?: typeof fetch; poolBars?: boolean };
 
 export type TokenQuote = {
   mint: string;
@@ -86,6 +87,17 @@ export async function token(cfg: CoinGeckoConfig, mint: string): Promise<TokenQu
   };
 }
 
+/** The address of the token's most liquid Solana pool, the one CoinGecko lists first. */
+export async function topPool(cfg: CoinGeckoConfig, mint: string): Promise<string> {
+  const body = (await get(cfg, `/onchain/networks/solana/tokens/${encodeURIComponent(mint)}?include=top_pools`)) as {
+    data?: { relationships?: { top_pools?: { data?: { id?: string }[] } } };
+  };
+  const id = body.data?.relationships?.top_pools?.data?.[0]?.id ?? "";
+  const address = id.startsWith("solana_") ? id.slice("solana_".length) : "";
+  if (!isMint(address)) throw new CoinGeckoError(404, "CoinGecko lists no pool for this token");
+  return address;
+}
+
 export async function ohlcv(
   cfg: CoinGeckoConfig,
   mint: string,
@@ -94,9 +106,20 @@ export async function ohlcv(
   if (!isMint(mint)) throw new CoinGeckoError(400, "not a Solana address");
   const q = new URLSearchParams({ aggregate: String(o.aggregate), limit: String(Math.min(1000, Math.max(1, o.limit))), currency: "usd" });
   if (o.before) q.set("before_timestamp", String(Math.floor(o.before / 1000)));
-  const body = (await get(cfg, `/onchain/networks/solana/tokens/${encodeURIComponent(mint)}/ohlcv/${o.timeframe}?${q}`)) as {
-    data?: { attributes?: { ohlcv_list?: unknown[] } };
+  // A token's own OHLCV is a paid endpoint. A Demo key, or a paid plan that refuses it, reads the same bars from the
+  // token's most liquid pool, priced as the token (token=<mint>) whichever side of the pair it is on.
+  type Ohlcv = { data?: { attributes?: { ohlcv_list?: unknown[] } } };
+  const fromPool = async (): Promise<Ohlcv> => {
+    const pool = await topPool(cfg, mint);
+    q.set("token", mint);
+    return (await get(cfg, `/onchain/networks/solana/pools/${encodeURIComponent(pool)}/ohlcv/${o.timeframe}?${q}`)) as Ohlcv;
   };
+  let body: Ohlcv;
+  if (cfg.plan === "demo" || cfg.poolBars) body = await fromPool();
+  else {
+    try { body = (await get(cfg, `/onchain/networks/solana/tokens/${encodeURIComponent(mint)}/ohlcv/${o.timeframe}?${q}`)) as Ohlcv; }
+    catch (e) { if (e instanceof CoinGeckoError && (e.status === 401 || e.status === 403)) body = await fromPool(); else throw e; }
+  }
   const rows = body.data?.attributes?.ohlcv_list ?? [];
   const bars: Bar[] = [];
   for (const r of rows) {

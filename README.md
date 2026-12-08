@@ -43,8 +43,9 @@ A **PNL case** is the trade itself, rendered as a 3D object:
 
 ## Built for Long Tail (1 to 15 December 2026)
 
-PNL ([pnl.meme](https://pnl.meme)) is our existing social trading app. pnl.social and its trade case are a new,
-separate project: its first commit is from 4 December, inside the hackathon window. What this repository holds:
+PNL ([pnl.meme](https://pnl.meme)), its trader data and its trade ticket existed before the hackathon. The trade case
+and everything in this repository were written during it: developed from 4 December in our private repository and
+published here, without that history, on 8 December. What it holds:
 
 | Built during the hackathon | Where |
 | --- | --- |
@@ -75,7 +76,9 @@ Two details that matter for memecoins:
   its own figure and CoinGecko's at the moment of the trade (`gecko.capScale`) and applies it to every live reading, so
   the path, the entry and the live price always agree.
 
-Free Demo keys work (`COINGECKO_PLAN=demo`); Pro and Analyst keys use `pro-api` (`COINGECKO_PLAN=pro`).
+Free Demo keys work (`COINGECKO_PLAN=demo`): a token's own OHLCV is a paid endpoint, so a Demo key reads the same bars
+from the token's most liquid pool (`/onchain/networks/solana/pools/{pool}/ohlcv`, priced as the token). Pro and Analyst
+keys use `pro-api` (`COINGECKO_PLAN=pro`) and fall back to the pool if the plan refuses token OHLCV.
 
 ## How Solana is used
 
@@ -130,7 +133,7 @@ Sell or Long, Short, Open the case, Follow, Copy trader, Player Pass). Every cli
 
 ## Run it
 
-Needs Node 22.18 or newer.
+Needs Node 22.23.4 or newer (Astro 7's floor; Node 24 recommended).
 
 ```sh
 npm install
