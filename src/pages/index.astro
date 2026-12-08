@@ -2,6 +2,7 @@
 // The front page: what a live case is, the five cases, and how to put one anywhere.
 import Base from "../layouts/Base.astro";
 import { HOME, caseViews } from "../case/keys-cases";
+import { day } from "../showcase/cases";
 
 const cases = caseViews("case");
 const embed = `<iframe src="${HOME}/embed/case/perps-blknoiz06-btc" width="420" height="640"
@@ -21,7 +22,7 @@ const embed = `<iframe src="${HOME}/embed/case/perps-blknoiz06-btc" width="420" 
             <img src={`/case/still/${c.id}.png`} alt={`${c.label}`} width="498" height="710" loading="lazy" decoding="async" />
             <span class="ix-who">{c.t.handle}</span>
             <span class="ix-what">{c.what} · <b class={c.t.pnlUsd < 0 ? "dn" : "up"}>{c.res}</b></span>
-            <span class="ix-src">{c.t.board === "perps" ? "Hyperliquid position" : "CoinGecko market"}</span>
+            <span class="ix-src">{c.t.board === "perps" ? "Hyperliquid" : "CoinGecko"} · read {day(c.t.at)}</span>
           </a>
         </li>
       ))}
@@ -34,7 +35,7 @@ const embed = `<iframe src="${HOME}/embed/case/perps-blknoiz06-btc" width="420" 
         <li><b>Telegram.</b> A post with the case's picture and a LIVE button that opens it as a Mini App.</li>
         <li><b>Discord.</b> A pasted link becomes a card with the case and its keys as Discord buttons.</li>
       </ol>
-      <pre class="ix-code"><code>{embed}</code></pre>
+      <pre class="ix-code"><code id="ix-embed" data-here>{embed}</code></pre>
     </section>
   </main>
 </Base>

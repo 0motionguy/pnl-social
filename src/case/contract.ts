@@ -3,8 +3,8 @@
 // outcomes into it. Add to this file freely; change what another part already uses only together with that part.
 
 export type Role = "wallet" | "terminal" | "launchpad" | "exchange" | "chain" | "agent";
-/** Every skin there is: based bid only as Marble; no CoinMarketCap, no Bitget. pump.fun's look is PNL's own. */
-export type SkinId = "pnl" | "phantom" | "metamask" | "trust" | "gmgn" | "axiom" | "okx" | "hyperliquid" | "legend" | "gate" | "smartx" | "monad" | "aster" | "bbmarble" | "pumpfun";
+/** The skins this repository carries: PNL's own. */
+export type SkinId = "pnl";
 export type Skin = { id: SkinId; role: Role; name: string };
 
 /** One real trade as a case shows it. Every field comes from a real read; trades.json says which read. */

@@ -1,6 +1,7 @@
 ---
 // The page frame: PNL's head, a one-line bar with the mark, the page, a foot that names the market data's source.
 import Head from "../components/Head.astro";
+import { HOME } from "../case/keys-cases";
 interface Props { title: string; description: string; image?: string; url?: string; discord?: string }
 const p = Astro.props;
 ---
@@ -21,6 +22,17 @@ const p = Astro.props;
   <footer class="pg-foot">
     <p>Market data <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">powered by CoinGecko</a>. Perps positions from Hyperliquid's public API.</p>
   </footer>
+  <script is:inline define:vars={{ home: HOME }}>
+    // Share links and embed code that name this site use the address the page is served from, so what a visitor copies
+    // works wherever the site runs (your Worker, a preview, localhost).
+    if (location.origin !== home) {
+      const here = location.origin, fix = (s) => s.split(encodeURIComponent(home)).join(encodeURIComponent(here)).split(home).join(here);
+      for (const el of document.querySelectorAll("[data-here]")) {
+        if (el.tagName === "CODE") el.textContent = fix(el.textContent);
+        for (const a of ["href", "data-copy", "data-share"]) if (el.hasAttribute(a)) el.setAttribute(a, fix(el.getAttribute(a)));
+      }
+    }
+  </script>
 </body>
 </html>
 

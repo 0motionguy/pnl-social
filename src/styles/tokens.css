@@ -173,18 +173,18 @@ button, [role="button"], [role="tab"] { user-select: none; -webkit-user-select: 
 :root { --cur: auto; --cur-link: pointer; }
 @media (hover: hover) and (pointer: fine) {
   :root {
-    --cur: -webkit-image-set(url("/cursor/arrow-light.png") 1x, url("/cursor/arrow-light%402x.png") 2x) 4 3, auto;
-    --cur-link: -webkit-image-set(url("/cursor/link-light.png") 1x, url("/cursor/link-light%402x.png") 2x) 4 3, pointer;
+    --cur: -webkit-image-set(url("/cursor/arrow-light.png") 1x, url("/cursor/arrow-light-2x.png") 2x) 4 3, auto;
+    --cur-link: -webkit-image-set(url("/cursor/link-light.png") 1x, url("/cursor/link-light-2x.png") 2x) 4 3, pointer;
   }
   :root[data-theme="dark"] {
-    --cur: -webkit-image-set(url("/cursor/arrow-dark.png") 1x, url("/cursor/arrow-dark%402x.png") 2x) 4 3, auto;
-    --cur-link: -webkit-image-set(url("/cursor/link-dark.png") 1x, url("/cursor/link-dark%402x.png") 2x) 4 3, pointer;
+    --cur: -webkit-image-set(url("/cursor/arrow-dark.png") 1x, url("/cursor/arrow-dark-2x.png") 2x) 4 3, auto;
+    --cur-link: -webkit-image-set(url("/cursor/link-dark.png") 1x, url("/cursor/link-dark-2x.png") 2x) 4 3, pointer;
   }
 }
 @media (hover: hover) and (pointer: fine) and (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --cur: -webkit-image-set(url("/cursor/arrow-dark.png") 1x, url("/cursor/arrow-dark%402x.png") 2x) 4 3, auto;
-    --cur-link: -webkit-image-set(url("/cursor/link-dark.png") 1x, url("/cursor/link-dark%402x.png") 2x) 4 3, pointer;
+    --cur: -webkit-image-set(url("/cursor/arrow-dark.png") 1x, url("/cursor/arrow-dark-2x.png") 2x) 4 3, auto;
+    --cur-link: -webkit-image-set(url("/cursor/link-dark.png") 1x, url("/cursor/link-dark-2x.png") 2x) 4 3, pointer;
   }
 }
 @media (forced-colors: active) { :root { --cur: auto; --cur-link: pointer; } }

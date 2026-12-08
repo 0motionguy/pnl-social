@@ -17,7 +17,8 @@
 </p>
 
 <p align="center">
-  <img src="docs/media/case-page-live.png" alt="A live case: tvmx's JOB buy, marked to the market by CoinGecko" width="720" />
+  <img src="docs/media/case-page-live.png" alt="A live case: tvmx's JOB buy, marked to the market by CoinGecko as the page was opened" width="720" /><br />
+  <sub>tvmx's JOB buy on its own page, marked to CoinGecko's market cap on 8 December.</sub>
 </p>
 
 ---
@@ -71,9 +72,13 @@ Two details that matter for memecoins:
 
 - **Market caps, not prices.** Memecoin traders read entries as market caps ("bought at $3.2M"). Candle closes are
   turned into caps with the coin's supply (CoinGecko's cap over its price).
-- **One scale.** The venue a trader used can count supply differently from CoinGecko. Each case stores the ratio between
-  its own figure and CoinGecko's at the moment of the trade (`gecko.capScale`) and applies it to every live reading, so
-  the path, the entry and the live price always agree.
+- **One supply count.** A market cap is price times supply, and the venue a trader used can count a coin's supply
+  differently from CoinGecko. Each case stores the ratio of the two counts, read at the moment of the trade
+  (`gecko.capScale` in [`trades.json`](src/case/trades.json)), and multiplies every live CoinGecko cap by it, so the
+  entry, the path and the live figure are measured with one supply. Example, STONK: the trader's venue showed a
+  $44.19M cap at the buy, CoinGecko's cap for the same moment was $33.47M, so `capScale` is 44.19 / 33.47 = 1.32018.
+  When CoinGecko reads $45.86M later, the case shows 45.86 × 1.32018 = $60.55M, and the result is 60.55 / 44.19 − 1 =
+  +37%, the same move CoinGecko's own figures give (45.86 / 33.47 − 1).
 
 Free Demo keys work (`COINGECKO_PLAN=demo`): a token's own OHLCV is a paid endpoint, so a Demo key reads the same bars
 from the token's most liquid pool (`/onchain/networks/solana/pools/{pool}/ohlcv`, priced as the token). Pro and Analyst
@@ -99,7 +104,8 @@ Five real trades, published with their traders' public handles:
 | `pump-aurelius-stonk` | STONK spot buy | CoinGecko (Solana) |
 
 <p align="center">
-  <img src="docs/media/site-home.png" alt="The five cases on the front page" width="860" />
+  <img src="docs/media/site-home.png" alt="The five cases on the front page, each with its figures as read on 3 December; a case's own page is live" width="860" /><br />
+  <sub>The front page shows each case as it was read on 3 December. A case's own page, and every embed, is live.</sub>
 </p>
 
 ## Embed a case

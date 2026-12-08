@@ -1,28 +1,11 @@
-// THE SHOWCASE'S CASES: which skins the gallery shows, in what order, and what each is called on the page.
-// The order is the landing's own ride: dark and bright bodies alternate, so neighbours on the
-// wall never read as one block. Based bid rides as Marble only; no CoinMarketCap, no Bitget.
-// Two skins are shown under a neutral name (their body's colour), never under a venue's name: the page's words stay
-// inside what PNL sells. Nothing here is a figure: every figure on the page is a field of src/case/trades.json.
+// THE CASES' SKINS: which looks a case can wear and what each is called on the page. This repository carries PNL's own
+// look only. Nothing here is a figure: every figure on the page is a field of src/case/trades.json.
 import type { CaseTrade, Role, Skin, SkinId } from "../case/contract";
 
 export type Entry = { id: SkinId; role: Role; name: string };
 
 export const CASES: readonly Entry[] = [
   { id: "pnl", role: "agent", name: "PNL" },
-  { id: "phantom", role: "wallet", name: "Phantom" },
-  { id: "okx", role: "exchange", name: "OKX" },
-  { id: "metamask", role: "wallet", name: "MetaMask" },
-  { id: "hyperliquid", role: "exchange", name: "Hyperliquid" },
-  { id: "gmgn", role: "terminal", name: "Lime" },
-  { id: "axiom", role: "terminal", name: "Indigo" },
-  { id: "legend", role: "terminal", name: "Legend" },
-  { id: "trust", role: "wallet", name: "Trust Wallet" },
-  { id: "bbmarble", role: "launchpad", name: "based bid, Marble" },
-  { id: "smartx", role: "terminal", name: "SmartX" },
-  { id: "monad", role: "chain", name: "Monad" },
-  { id: "aster", role: "exchange", name: "Aster" },
-  { id: "gate", role: "exchange", name: "Gate" },
-  { id: "pumpfun", role: "launchpad", name: "pump.fun" },
 ];
 
 /** What kind of app wears the case, in the page's words. */

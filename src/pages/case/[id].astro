@@ -31,7 +31,7 @@ const live = c.t.board === "perps" ? "Follows the open position on Hyperliquid."
           <svg class="kc-ring" aria-hidden="true"><path class="o"></path><path class="i"></path></svg>
           <ul class="kc-keys" aria-label={`Act on ${c.t.handle}'s case`}>
             {c.keys.map((k) => (
-              <li><a class="kc-a" href={k.href} target="_top" aria-label={k.name} data-action={k.action} data-word={k.word} data-mark={k.mark} data-tone={k.tone} data-share={k.action === "share" ? page : undefined}></a></li>
+              <li><a class="kc-a" href={k.href} target="_top" aria-label={k.name} data-action={k.action} data-word={k.word} data-mark={k.mark} data-tone={k.tone} data-share={k.action === "share" ? page : undefined} data-here={k.action === "share" ? "" : undefined}></a></li>
             ))}
           </ul>
         </div>
@@ -47,14 +47,14 @@ const live = c.t.board === "perps" ? "Follows the open position on Hyperliquid."
         <p class="cs-live"><i aria-hidden="true"></i>Live. {live}</p>
         <h2 id="cs-share" class="cs-t">Pass it on</h2>
         <ul class="cs-ways">
-          <li><a class="cs-way" href={x} target="_blank" rel="noopener">Post on X</a></li>
-          <li><a class="cs-way" href={tg} target="_blank" rel="noopener">Send on Telegram</a></li>
-          <li><button class="cs-way" type="button" data-copy={page} data-done="Link copied">Copy link for Discord</button></li>
+          <li><a class="cs-way" href={x} target="_blank" rel="noopener" data-here>Post on X</a></li>
+          <li><a class="cs-way" href={tg} target="_blank" rel="noopener" data-here>Send on Telegram</a></li>
+          <li><button class="cs-way" type="button" data-copy={page} data-done="Link copied" data-here>Copy link for Discord</button></li>
         </ul>
         <h2 class="cs-t">Put the case on your site</h2>
         <p class="cs-note">The live case, keys and all. Each key opens PNL in a new tab.</p>
-        <pre class="cs-code"><code>{embed}</code></pre>
-        <button class="cs-way cs-copy" type="button" data-copy={embed} data-done="Code copied">Copy embed code</button>
+        <pre class="cs-code"><code data-here>{embed}</code></pre>
+        <button class="cs-way cs-copy" type="button" data-copy={embed} data-done="Code copied" data-here>Copy embed code</button>
         <p class="kc-h" aria-live="polite" data-cs-say></p>
       </aside>
     </div>
