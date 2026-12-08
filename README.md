@@ -10,7 +10,6 @@
 </p>
 
 <p align="center">
-  <a href="https://pnl.social">pnl.social</a> ·
   <a href="https://pnl.meme">pnl.meme</a> ·
   <a href="#run-it">Run it</a> ·
   <a href="#embed-a-case">Embed a case</a> ·
