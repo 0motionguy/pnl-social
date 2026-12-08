@@ -7,7 +7,8 @@
 //                      price, market cap (FDV when the market cap is not reported), 24h volume, name, symbol, logo
 //   ohlcv(mint, ...)   /onchain/networks/solana/tokens/{mint}/ohlcv/{timeframe}
 //                      the token's own candles, across its most liquid pool (it follows a pump.fun coin through
-//                      graduation), `before_timestamp` for history
+//                      graduation), `before_timestamp` for history. On a Demo key (token OHLCV is paid), or when a
+//                      plan refuses it: /onchain/networks/solana/pools/{top pool}/ohlcv/{timeframe}?token={mint}
 //
 // Every address is checked against Solana's base58 form before it goes into a path. Every answer is parsed field by
 // field: a field that is missing or not a number is reported absent, never guessed. Errors never carry the key or an

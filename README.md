@@ -149,6 +149,7 @@ npm run dev                   # http://127.0.0.1:4321
 | `npm run cases` | Rebuilds `src/case/trades.json` from `data/cases.seed.json` and CoinGecko candles |
 | `npm run stills` | Renders each case's picture (link previews, the front page); `-- --front` renders the straight-on Telegram picture |
 | `npm run build` then `npm run preview` | The production build on a local Cloudflare Worker |
+| `npm test` | The CoinGecko client's tests, offline: Demo pool path, Pro fallback, rate limits, mint checks |
 | `npm run check` | Type check |
 
 Deploying is `wrangler deploy` with `COINGECKO_API_KEY` set as a Worker secret.
