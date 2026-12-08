@@ -1,0 +1,73 @@
+---
+// ONE INTERACTIVE CASE, FRAMED ON ANY SITE. The same 3D case and six keys as a case's own page, alone on a clear
+// page, so a website, a trading app or a blog can put it in an <iframe>:
+//   <iframe src="https://pnl.social/embed/case/<id>" width="420" height="660" style="border:0" loading="lazy"
+//     allow="clipboard-write; web-share" title="..."></iframe>
+// Only /embed/* may be framed (public/_headers: frame-ancestors *, no X-Frame-Options); every other page keeps
+// frame-ancestors 'none'. A press never acts inside the frame: each key opens PNL in a new tab, where the person's own
+// wallet session decides (no wallet in a frame, nothing the embedding site can read). ?theme=dark|light sets the case's
+// light for the host page; without it the visitor's own setting holds.
+import Head from "../../../components/Head.astro";
+import { HOME, SHOWN, caseViews } from "../../../case/keys-cases";
+import "../../../styles/case-keys.css";
+
+export function getStaticPaths() {
+  return SHOWN.map((s) => ({ params: { id: s.id } }));
+}
+const { id } = Astro.params;
+const c = caseViews("embed").find((x) => x.id === id)!;
+const page = `${HOME}/case/${c.id}`;
+---
+<!doctype html>
+<html lang="en" class="ke">
+<head>
+  <Head title={`${c.t.handle} · ${c.what} · PNL`} description={`${c.t.handle}'s ${c.what}, ${c.res}. Trade it, follow and copy the trader on PNL.`} url={page} />
+  <script is:inline>
+    try { const t = new URLSearchParams(location.search).get("theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch {}
+  </script>
+</head>
+<body>
+  <main class="ke-main">
+    <div class="kc-row" data-kc-root>
+      <figure class="kc" data-kc={c.id} data-kc-print={c.print ?? undefined}>
+        <div class="kc-stage" data-kc-stage>
+          <canvas class="kc-cv" role="img" aria-label={`PNL case: ${c.label}`}></canvas>
+          <svg class="kc-ring" aria-hidden="true"><path class="o"></path><path class="i"></path></svg>
+          <ul class="kc-keys" aria-label={`Act on ${c.t.handle}'s case`}>
+            {c.keys.map((k) => (
+              <li><a class="kc-a" href={k.href} target="_blank" rel="noopener" aria-label={`${k.name} (opens PNL)`} data-action={k.action} data-word={k.word} data-mark={k.mark} data-tone={k.tone} data-share={k.action === "share" ? page : undefined}></a></li>
+            ))}
+          </ul>
+        </div>
+        <figcaption class="kc-cap ke-cap">
+          <p class="kc-trade">
+            {c.t.face ? <img class="kc-face" src={c.t.face} alt="" width="20" height="20" loading="lazy" decoding="async" /> : <i class="kc-face none" aria-hidden="true">{c.t.handle.slice(0, 1).toUpperCase()}</i>}
+            <span class="kc-who">{c.t.handle}</span>
+            <span class="kc-what">{c.what}</span>
+            <a class="ke-on" href={page} target="_blank" rel="noopener">on <b>PNL</b></a>
+          </p>
+        </figcaption>
+      </figure>
+    </div>
+    <p class="kc-h" aria-live="polite" data-kc-say></p>
+  </main>
+  <script>
+    import "../../../case/keys-page";
+    import "../../../case/embed-bridge";
+  </script>
+</body>
+</html>
+
+<style is:global>
+  /* the frame is the host's: no page ground, no bar, no scroll; the case fills the frame's height and stays whole */
+  html.ke, html.ke body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+  .ke-main { height: 100%; display: grid; place-items: center; padding: 6px; box-sizing: border-box; }
+  .ke .kc-row { width: 100%; height: 100%; align-items: center; }
+  .ke .kc { flex: none; width: min(100%, calc((100svh - 50px) * 0.7)); max-width: none; }
+  .ke .kc-stage { aspect-ratio: 0.7; }
+  .ke .kc-cap { margin-top: 2px; }
+  .ke-on { margin-left: auto; white-space: nowrap; color: var(--color-ink-3); text-decoration: none; font-size: var(--text-small); }
+  .ke-on b { color: var(--color-ink); font-weight: 600; }
+  .ke-on:hover { color: var(--color-ink); }
+  .ke-on:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; border-radius: 4px; }
+</style>

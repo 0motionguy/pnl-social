@@ -1,0 +1,46 @@
+---
+// The head every page shares: fonts preloaded, the theme read before first paint (no flash), the status bar following
+// the page's own theme switch. The pointer is the platform's arrow in PNL's image (src/styles/tokens.css).
+import "../styles/tokens.css";
+// image/url: a page that is shared as a link (a case) names its preview picture and its own address, so Telegram,
+// Discord and X show the picture under the link (Open Graph, and X's large card)
+// discord: a Discord component embed (discordEmbed in src/case/keys-cases.ts), the card with buttons Discord draws for the link
+interface Props { title: string; description: string; image?: string; url?: string; discord?: string }
+const { title, description, image, url, discord } = Astro.props;
+---
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f6f8" />
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b0e12" />
+<title>{title}</title>
+<meta name="description" content={description} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+{url && <meta property="og:url" content={url} />}
+{url && <link rel="canonical" href={url} />}
+{image && <meta property="og:type" content="website" />}
+{image && <meta property="og:site_name" content="PNL" />}
+{image && <meta property="og:image" content={image} />}
+{image && <meta property="og:image:width" content="1200" />}
+{image && <meta property="og:image:height" content="630" />}
+{image && <meta property="og:image:alt" content={title} />}
+{image && <meta name="twitter:card" content="summary_large_image" />}
+{image && <meta name="twitter:site" content="@pnlmeme" />}
+{image && <meta name="twitter:title" content={title} />}
+{image && <meta name="twitter:description" content={description} />}
+{image && <meta name="twitter:image" content={image} />}
+{discord && <script id="discord:component-embed" type="application/json" is:inline set:html={discord}></script>}
+<link rel="preload" href="/fonts/HankenGrotesk-600.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="/fonts/HankenGrotesk-400.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="icon" type="image/png" href="/favicon.png" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<script is:inline>
+  try { const t = localStorage.getItem("pnl-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch {}
+  const paint = () => {
+    const t = document.documentElement.dataset.theme;
+    document.querySelectorAll('meta[name="theme-color"]').forEach((m) => { if (t) m.setAttribute("content", t === "dark" ? "#0b0e12" : "#f4f6f8"); });
+  };
+  paint();
+  new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+</script>

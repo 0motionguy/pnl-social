@@ -1,0 +1,62 @@
+---
+// The front page: what a live case is, the five cases, and how to put one anywhere.
+import Base from "../layouts/Base.astro";
+import { HOME, caseViews } from "../case/keys-cases";
+
+const cases = caseViews("case");
+const embed = `<iframe src="${HOME}/embed/case/perps-blknoiz06-btc" width="420" height="640"
+  style="border:0;max-width:100%" loading="lazy"
+  allow="clipboard-write; web-share" title="blknoiz06's PNL case"></iframe>`;
+---
+<Base title="PNL Social · live trade cases" description="A trade, as a live 3D case you can share anywhere: priced by CoinGecko, embeddable as an iframe, a Telegram Mini App and a Discord card." url={HOME}>
+  <main class="ix">
+    <section class="ix-hero" aria-labelledby="ix-h">
+      <h1 id="ix-h">A trade, as a live case you can put anywhere.</h1>
+      <p class="ix-lede">Every case is one real trade: who made it, the coin, the entry, the result. It stays live where it is posted. Solana coins are marked to the market by CoinGecko, perps follow the position on Hyperliquid. Six keys on the case take the viewer to PNL to trade it, follow the trader or copy them.</p>
+    </section>
+    <ul class="ix-grid" aria-label="Cases">
+      {cases.map((c) => (
+        <li>
+          <a class="ix-card" href={`/case/${c.id}`}>
+            <img src={`/case/still/${c.id}.png`} alt={`${c.label}`} width="498" height="710" loading="lazy" decoding="async" />
+            <span class="ix-who">{c.t.handle}</span>
+            <span class="ix-what">{c.what} · <b class={c.t.pnlUsd < 0 ? "dn" : "up"}>{c.res}</b></span>
+            <span class="ix-src">{c.t.board === "perps" ? "Hyperliquid position" : "CoinGecko market"}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <section class="ix-how" aria-labelledby="ix-how-h">
+      <h2 id="ix-how-h">One case, four places</h2>
+      <ol class="ix-ways">
+        <li><b>Its own page.</b> A link that unfurls as the case's picture on X, Telegram and Discord.</li>
+        <li><b>Any website.</b> An iframe of the live case, keys and all. Each key opens PNL in a new tab.</li>
+        <li><b>Telegram.</b> A post with the case's picture and a LIVE button that opens it as a Mini App.</li>
+        <li><b>Discord.</b> A pasted link becomes a card with the case and its keys as Discord buttons.</li>
+      </ol>
+      <pre class="ix-code"><code>{embed}</code></pre>
+    </section>
+  </main>
+</Base>
+
+<style>
+  .ix { width: min(1180px, 100%); margin: 0 auto; padding: 24px clamp(16px, 4vw, 40px) 40px; box-sizing: border-box; }
+  .ix-hero { max-width: 760px; margin: 24px 0 40px; }
+  .ix-hero h1 { margin: 0; font-size: clamp(2rem, 4.6vw, 3.25rem); line-height: 1.04; letter-spacing: -0.03em; font-weight: 600; text-wrap: balance; }
+  .ix-lede { margin: 18px 0 0; max-width: 62ch; font-size: 1.0625rem; line-height: 1.55; color: var(--color-ink-2); }
+  .ix-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: 20px; }
+  .ix-card { display: grid; gap: 4px; color: var(--color-ink); text-decoration: none; border-radius: 14px; padding: 8px; transition: background-color 150ms ease; }
+  @media (hover: hover) and (pointer: fine) { .ix-card:hover { background: var(--color-paper-2); } }
+  .ix-card:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+  .ix-card img { width: 100%; height: auto; display: block; margin-bottom: 6px; }
+  .ix-who { font-weight: 600; font-size: 0.9375rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ix-what { font-size: var(--text-small); color: var(--color-ink-2); font-variant-numeric: tabular-nums; }
+  .ix-what .up { color: var(--color-accent); font-weight: 600; }
+  .ix-what .dn { color: var(--color-neg); font-weight: 600; }
+  .ix-src { font-size: 0.75rem; color: var(--color-ink-3); }
+  .ix-how { margin-top: 56px; max-width: 760px; }
+  .ix-how h2 { margin: 0 0 14px; font-size: 1.375rem; letter-spacing: -0.01em; font-weight: 600; }
+  .ix-ways { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; line-height: 1.5; color: var(--color-ink-2); }
+  .ix-ways b { color: var(--color-ink); font-weight: 600; }
+  .ix-code { margin: 20px 0 0; padding: 14px; border-radius: 12px; background: var(--color-paper-3, rgba(12, 12, 16, 0.05)); font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.78rem; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--color-ink-2); }
+</style>

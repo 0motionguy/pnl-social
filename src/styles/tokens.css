@@ -1,0 +1,196 @@
+/* Theme: a trader's share card, shown live and exact.
+   paper: cool graphite (L 15 dark / L 97.5 light, hue 255) · accent: PNL green, signal only (<5%) · faces: Hanken Grotesk (display 600, body 400), JetBrains Mono (figures and code only)
+   posture: restrained · axes: dark+light/grotesk-heavy/chromatic-green · no glow, no neon */
+
+/* Fonts: WOFF2 cut to Latin, punctuation, arrows and the minus sign (406 KB of TTF became 65 KB; every non-ASCII
+   character in src/ checked present); the TTF stays as the fallback. Both Hanken weights are preloaded in the head. */
+@font-face { font-family: "Hanken Grotesk"; src: url(/fonts/HankenGrotesk-400.woff2) format("woff2"), url(/fonts/HankenGrotesk-400.ttf) format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Hanken Grotesk"; src: url(/fonts/HankenGrotesk-600.woff2) format("woff2"), url(/fonts/HankenGrotesk-600.ttf) format("truetype"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url(/fonts/JetBrainsMono-Regular.woff2) format("woff2"), url(/fonts/JetBrainsMono-Regular.ttf) format("truetype"); font-weight: 400; font-display: swap; }
+
+:root {
+  /* light, the default ground */
+  --color-paper: oklch(97.6% 0.004 255);
+  --color-paper-2: oklch(94.8% 0.005 255);
+  --color-paper-3: oklch(91.6% 0.006 255);
+  --color-ink: oklch(20% 0.012 255);
+  --color-ink-2: oklch(41% 0.012 255);
+  --color-ink-3: oklch(52% 0.01 255);
+  /* ink-3 on paper-2 reads 4.2:1 in light; text that sits on paper-2 takes this step (4.7:1) */
+  --color-ink-3-deep: oklch(50% 0.01 255);
+  --color-rule: oklch(20% 0.012 255 / 0.09);
+  --color-rule-strong: oklch(20% 0.012 255 / 0.16);
+  /* gain and loss are text inks with a sign: checked for 4.5:1 text contrast and deutan separation */
+  --color-accent: oklch(50% 0.14 150);
+  --color-mark-green: oklch(55% 0.15 150);
+  --color-accent-ink: oklch(98% 0.01 150);
+  --color-accent-soft: oklch(50% 0.14 150 / 0.12);
+  --color-neg: oklch(41% 0.15 30);
+  --color-focus: oklch(55% 0.2 150);
+  --color-primary: oklch(20% 0.012 255);
+  --color-primary-ink: oklch(97.6% 0.004 255);
+  --color-dot: oklch(20% 0.012 255 / 0.15);
+  --color-shadow: oklch(25% 0.02 255 / 0.22);
+  --color-mark-light: oklch(98% 0.005 255);
+  /* the PNL badge's own three, the same in both themes (the nav's mark and any mark drawn on a page) */
+  --color-badge-lo: #1e4fb8;
+  --color-badge-hi: #e0141e;
+  --color-badge-wh: #fff;
+  --field-ink: 0.08, 0.09, 0.12;
+  --field-accent: 0.13, 0.55, 0.3;
+  /* the routes: a cool hairline at rest; PNL green only on what is live (the tick's colour, under 5% of the screen) */
+  --color-route: oklch(20% 0.012 255 / 0.17);
+  --color-route-on: oklch(55% 0.13 150 / 0.7);
+  --color-pulse: oklch(68% 0.17 150);
+  --color-pulse-glow: oklch(70% 0.16 150);
+  --color-ring-on: oklch(50% 0.14 150 / 0.3);
+  /* the terminal's own screen: its dark, the same in both themes (the poster and the live frame) */
+  --color-screen: oklch(14.5% 0.006 265);
+  --color-screen-ink: oklch(93.5% 0.006 265);
+  --color-screen-key: oklch(96.8% 0.003 265);
+  --color-screen-key-ink: oklch(18.5% 0.008 265);
+  --color-screen-veil: oklch(14.5% 0.006 265 / 0.72);
+  --color-screen-shadow: oklch(0% 0 0 / 0.6);
+  /* the case kit's screen: its gain green and the glass bar that crosses it */
+  --color-screen-up: oklch(78% 0.17 150);
+  --color-screen-up-ring: oklch(78% 0.17 150 / 0.55);
+  --color-screen-glass: oklch(100% 0 0 / 0.12);
+
+  --font-sans: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+
+  --text-display: 4.25rem;
+  --text-lead: 1.1875rem;
+  --text-body: 1rem;
+  --text-small: 0.875rem;
+  --text-micro: 0.78rem;
+
+  --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px;
+  --radius-control: 10px; --radius-tile: 16px; --radius-panel: 20px;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --dur-micro: 160ms; --dur-short: 220ms; --dur-long: 420ms;
+
+  --z-base: 1; --z-raised: 10; --z-sticky-nav: 300;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-paper: oklch(15.5% 0.012 255);
+    --color-paper-2: oklch(19.5% 0.012 255);
+    --color-paper-3: oklch(23.5% 0.013 255);
+    --color-ink: oklch(95% 0.006 255);
+    --color-ink-2: oklch(76% 0.01 255);
+    --color-ink-3: oklch(64% 0.012 255);
+    --color-ink-3-deep: oklch(64% 0.012 255);
+    --color-rule: oklch(95% 0.006 255 / 0.08);
+    --color-rule-strong: oklch(95% 0.006 255 / 0.15);
+    --color-accent: oklch(77% 0.17 150);
+    --color-mark-green: oklch(78% 0.17 150);
+    --color-accent-ink: oklch(18% 0.03 150);
+    --color-accent-soft: oklch(78% 0.17 150 / 0.14);
+    --color-neg: oklch(65% 0.17 30);
+    --color-focus: oklch(80% 0.18 150);
+    --color-primary: oklch(95% 0.006 255);
+    --color-primary-ink: oklch(15.5% 0.012 255);
+    --color-dot: oklch(95% 0.006 255 / 0.13);
+    --color-shadow: oklch(5% 0.01 255 / 0.6);
+    --field-ink: 0.9, 0.92, 0.96;
+    --field-accent: 0.45, 0.85, 0.55;
+    --color-route: oklch(95% 0.006 255 / 0.15);
+    --color-route-on: oklch(78% 0.17 150 / 0.55);
+    --color-pulse: oklch(86% 0.16 150);
+    --color-pulse-glow: oklch(80% 0.17 150);
+    --color-ring-on: oklch(78% 0.17 150 / 0.32);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --color-paper: oklch(15.5% 0.012 255);
+  --color-paper-2: oklch(19.5% 0.012 255);
+  --color-paper-3: oklch(23.5% 0.013 255);
+  --color-ink: oklch(95% 0.006 255);
+  --color-ink-2: oklch(76% 0.01 255);
+  --color-ink-3: oklch(64% 0.012 255);
+  --color-ink-3-deep: oklch(64% 0.012 255);
+  --color-rule: oklch(95% 0.006 255 / 0.08);
+  --color-rule-strong: oklch(95% 0.006 255 / 0.15);
+  --color-accent: oklch(77% 0.17 150);
+    --color-mark-green: oklch(78% 0.17 150);
+  --color-accent-ink: oklch(18% 0.03 150);
+  --color-accent-soft: oklch(78% 0.17 150 / 0.14);
+  --color-neg: oklch(65% 0.17 30);
+  --color-focus: oklch(80% 0.18 150);
+  --color-primary: oklch(95% 0.006 255);
+  --color-primary-ink: oklch(15.5% 0.012 255);
+  --color-dot: oklch(95% 0.006 255 / 0.13);
+  --color-shadow: oklch(5% 0.01 255 / 0.6);
+  --field-ink: 0.9, 0.92, 0.96;
+  --field-accent: 0.45, 0.85, 0.55;
+  --color-route: oklch(95% 0.006 255 / 0.15);
+  --color-route-on: oklch(78% 0.17 150 / 0.55);
+  --color-pulse: oklch(86% 0.16 150);
+  --color-pulse-glow: oklch(80% 0.17 150);
+  --color-ring-on: oklch(78% 0.17 150 / 0.32);
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { overflow-x: clip; }
+body { overflow-x: clip; margin: 0; }
+table { font-variant-numeric: tabular-nums; }
+button:disabled, [aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; }
+body { background: var(--color-paper); color: var(--color-ink); font-family: var(--font-sans); font-size: var(--text-body); line-height: 1.5; -webkit-font-smoothing: antialiased; font-synthesis: none; }
+a, button { color: inherit; font: inherit; }
+/* the phone floor: no grey flash on tap (every control has its own :active), no font inflation in
+   landscape, taps fire at once, and a held finger never selects a control's label. Content text stays selectable. */
+html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+button, a, [role="button"], [role="tab"], input[type="range"] { touch-action: manipulation; }
+button, [role="button"], [role="tab"] { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+/* a rolling figure: each digit a column moved by transform, the edges softened */
+.od { display: inline-flex; font-variant-numeric: tabular-nums; }
+.od-c { position: relative; display: inline-block; height: 1em; line-height: 1; overflow: hidden; -webkit-mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent); }
+.od-s { display: block; transition: transform 560ms var(--ease-out); will-change: transform; }
+.od-s > span { display: block; height: 1em; }
+.od-g { display: none; }
+.od-c.g .od-s { display: none; }
+.od-c.g .od-g { display: block; height: 1em; }
+.od-c.g { -webkit-mask-image: none; mask-image: none; }
+.od-c.g.n { margin-inline: -0.17em; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+
+/* THE CURSOR: a real arrow, the
+   platform's own pointer wearing PNL's image (public/cursor/*). The platform moves it, so
+   it never trails the hand however busy the page is; nothing on the page follows the mouse. An off-white arrow on the
+   dark page, a near-black one on the light page, each with a thin PNL-green edge; over anything that acts, the arrow
+   turns PNL green. Words and text fields keep the platform's I-beam, a disabled control its not-allowed sign, the deck
+   its grab hand. Touch, a pen and forced colours keep the platform's pointer (the variables stay their keywords). */
+:root { --cur: auto; --cur-link: pointer; }
+@media (hover: hover) and (pointer: fine) {
+  :root {
+    --cur: -webkit-image-set(url("/cursor/arrow-light.png") 1x, url("/cursor/arrow-light%402x.png") 2x) 4 3, auto;
+    --cur-link: -webkit-image-set(url("/cursor/link-light.png") 1x, url("/cursor/link-light%402x.png") 2x) 4 3, pointer;
+  }
+  :root[data-theme="dark"] {
+    --cur: -webkit-image-set(url("/cursor/arrow-dark.png") 1x, url("/cursor/arrow-dark%402x.png") 2x) 4 3, auto;
+    --cur-link: -webkit-image-set(url("/cursor/link-dark.png") 1x, url("/cursor/link-dark%402x.png") 2x) 4 3, pointer;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --cur: -webkit-image-set(url("/cursor/arrow-dark.png") 1x, url("/cursor/arrow-dark%402x.png") 2x) 4 3, auto;
+    --cur-link: -webkit-image-set(url("/cursor/link-dark.png") 1x, url("/cursor/link-dark%402x.png") 2x) 4 3, pointer;
+  }
+}
+@media (forced-colors: active) { :root { --cur: auto; --cur-link: pointer; } }
+html { cursor: var(--cur); }
+:is(a[href], button, [role="button"], [role="link"], [role="tab"], [role="switch"], [role="checkbox"], [role="radio"], [role="option"], [role="menuitem"], summary, select, label[for], input:is([type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="reset"], [type="range"], [type="color"], [type="file"]), [data-cursor="link"]) { cursor: var(--cur-link); }
+:is(input:not([type="range"], [type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="reset"], [type="color"], [type="file"]), textarea, [contenteditable]:not([contenteditable="false"])) { cursor: text; }
+:is(:disabled, [aria-disabled="true"]) { cursor: not-allowed; }
+canvas#deck { cursor: grab; }
+canvas#deck:active { cursor: grabbing; }

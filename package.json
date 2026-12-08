@@ -1,0 +1,31 @@
+{
+  "name": "pnl-social",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Live trade cases: a trade as a 3D case you can share anywhere, priced by CoinGecko, embeddable as an iframe, a Telegram Mini App and a Discord card.",
+  "license": "MIT",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "dev": "astro dev --port 4321",
+    "build": "astro build",
+    "preview": "wrangler dev",
+    "cases": "node scripts/build-cases.ts",
+    "stills": "node scripts/case-still.cjs",
+    "telegram:post": "node scripts/telegram-post.ts",
+    "check": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p worker/tsconfig.json"
+  },
+  "dependencies": {
+    "@phosphor-icons/core": "2.1.1",
+    "astro": "7.4.14",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261207.1",
+    "@types/node": "26.6.11",
+    "@types/three": "0.187.0",
+    "playwright": "1.65.2",
+    "typescript": "7.0.2",
+    "wrangler": "4.171.1"
+  }
+}

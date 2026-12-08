@@ -1,0 +1,39 @@
+---
+// The page frame: PNL's head, a one-line bar with the mark, the page, a foot that names the market data's source.
+import Head from "../components/Head.astro";
+interface Props { title: string; description: string; image?: string; url?: string; discord?: string }
+const p = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <Head {...p} />
+</head>
+<body class="pg">
+  <header class="pg-bar">
+    <a class="pg-mark" href="/" aria-label="PNL Social, home"><img src="/brand/pnl-badge.png" alt="" width="46" height="26" /><span>PNL <b>Social</b></span></a>
+    <nav class="pg-nav" aria-label="Elsewhere">
+      <a href="https://pnl.meme" target="_blank" rel="noopener">pnl.meme</a>
+      <a href="https://github.com/0motionguy/pnl-social" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </header>
+  <slot />
+  <footer class="pg-foot">
+    <p>Market data <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">powered by CoinGecko</a>. Perps positions from Hyperliquid's public API.</p>
+  </footer>
+</body>
+</html>
+
+<style is:global>
+  .pg { margin: 0; min-height: 100svh; display: flex; flex-direction: column; background: var(--color-paper); color: var(--color-ink); font-family: var(--font-sans, system-ui, sans-serif); }
+  .pg-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); padding: 14px clamp(16px, 4vw, 40px); }
+  .pg-mark { display: inline-flex; align-items: center; gap: 10px; color: var(--color-ink); text-decoration: none; font-size: 1.0625rem; letter-spacing: -0.01em; }
+  .pg-mark b { font-weight: 600; }
+  .pg-nav { display: flex; gap: 18px; }
+  .pg-nav a, .pg-foot a { color: var(--color-ink-2); text-decoration: none; font-size: var(--text-small); }
+  @media (hover: hover) and (pointer: fine) { .pg-nav a:hover, .pg-foot a:hover { color: var(--color-ink); } }
+  .pg-nav a:focus-visible, .pg-foot a:focus-visible, .pg-mark:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; border-radius: 4px; }
+  .pg-foot { margin-top: auto; padding: 28px clamp(16px, 4vw, 40px) 36px; color: var(--color-ink-3); font-size: var(--text-small); }
+  .pg-foot p { margin: 0; }
+  .pg-foot a { text-decoration: underline; text-underline-offset: 3px; }
+</style>
