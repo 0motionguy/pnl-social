@@ -4,6 +4,8 @@
 
 <h1 align="center">PNL Social: live trade cases</h1>
 
+<p align="center"><b>Long Tail entry · Track: Analytics, Data &amp; Media</b></p>
+
 <p align="center">
   <b>A trader's real trade, as a 3D case that stays live wherever it is posted.</b><br />
   Solana coins marked to market by CoinGecko. Embeddable in any website, a Telegram Mini App, a Discord card.
