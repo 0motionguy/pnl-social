@@ -105,8 +105,11 @@ Five real trades, published with their traders' public handles:
 
 ## Embed a case
 
+With `npm run dev` running, this frames Aurelius's STONK case from your machine; after `wrangler deploy`, put your
+Worker's address in place of `http://127.0.0.1:4321`.
+
 ```html
-<iframe src="https://pnl.social/embed/case/pump-aurelius-stonk"
+<iframe src="http://127.0.0.1:4321/embed/case/pump-aurelius-stonk"
   width="420" height="640" style="border:0;max-width:100%" loading="lazy"
   allow="clipboard-write; web-share" title="Aurelius's PNL case"></iframe>
 ```
