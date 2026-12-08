@@ -11,7 +11,8 @@ import trades from "../src/case/trades.json" with { type: "json" };
 
 const id = process.argv[2];
 const token = process.env.TELEGRAM_BOT_TOKEN, chat = process.env.TELEGRAM_CHAT_ID;
-const site = (process.env.SITE_URL ?? "https://pnl.social").replace(/\/$/, "");
+// the published site (the one SITE_URL built); Telegram opens only https pages, so the default is the live demo
+const site = (process.env.SITE_URL?.trim() || "https://cases.pnl.social").replace(/\/$/, "");
 if (!id || !token || !chat) {
   console.error("usage: TELEGRAM_BOT_TOKEN=... TELEGRAM_CHAT_ID=... npm run telegram:post -- <case id>");
   process.exit(2);

@@ -59,6 +59,18 @@ test("a Pro key reads the token's own candles, and falls back to the pool when t
   assert.equal(bars.length, 2);
 });
 
+test("a redirect is never followed, in a form Cloudflare Workers accept: the 3xx is refused as an error", async () => {
+  const seen: RequestInit[] = [];
+  const f = (async (_input: RequestInfo | URL, init?: RequestInit) => {
+    seen.push(init ?? {});
+    return new Response(null, { status: 302, headers: { location: "https://elsewhere.example/" } });
+  }) as typeof fetch;
+  // Workers throw on redirect: "error"; "manual" hands the 3xx back unfollowed
+  await assert.rejects(token({ key: KEY, plan: "pro", fetch: f }, MINT), (e: unknown) => e instanceof CoinGeckoError && e.status === 302);
+  assert.equal(seen.length, 1);
+  assert.equal(seen[0]!.redirect, "manual");
+});
+
 test("a rate limit is not hidden by the fallback, and errors never carry the key", async () => {
   const { f } = fakeFetch(() => ({ status: 429 }));
   await assert.rejects(ohlcv({ key: KEY, plan: "pro", fetch: f }, MINT, { timeframe: "hour", aggregate: 1, limit: 5 }), (e: unknown) => {

@@ -52,7 +52,9 @@ async function get(cfg: CoinGeckoConfig, path: string): Promise<unknown> {
   const res = await (cfg.fetch ?? fetch)(`${BASE[cfg.plan]}${path}`, {
     headers: { [HEADER[cfg.plan]]: cfg.key, accept: "application/json" },
     signal: AbortSignal.timeout(TIMEOUT_MS),
-    redirect: "error",
+    // "manual", not "error": Cloudflare Workers refuse "error" outright. A 3xx is never followed; it is refused below
+    // with every other non-2xx status.
+    redirect: "manual",
   });
   if (!res.ok) {
     await res.body?.cancel();

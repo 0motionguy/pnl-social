@@ -16,6 +16,12 @@
 .kc-face.none { display: grid; place-items: center; font-style: normal; font-size: 0.6875rem; font-weight: 600; color: var(--color-ink-2); }
 .kc-who { min-width: 0; font-weight: 600; color: var(--color-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kc-what { white-space: nowrap; }
+/* what the case means, in one sentence that follows the live figures; then where the figures come from */
+.kc-mean { margin: 6px 0 0; font-size: var(--text-small); line-height: 1.45; color: var(--color-ink); font-variant-numeric: tabular-nums; text-wrap: pretty; }
+.kc-src { margin: 4px 0 0; font-size: 0.75rem; color: var(--color-ink-3); }
+.kc-src a { color: var(--color-ink-2); text-underline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .kc-src a:hover { color: var(--color-ink); } }
+.kc-src a:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; border-radius: 3px; }
 .kc-end { margin-left: auto; white-space: nowrap; color: var(--color-ink-3); }
 .kc-res { font-size: 0.8125rem; }
 .kc-res.up { color: var(--color-accent); }

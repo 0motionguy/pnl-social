@@ -34,6 +34,36 @@ export function what(t: Pick<CaseTrade, "coin" | "side" | "lev" | "board">): str
   return `${t.coin} ${t.side}${t.lev ? ` ${t.lev}×` : ""}`;
 }
 
+/** Dollars, short: "$44.2M", "$419K", "$9,187" */
+function short(usd: number): string {
+  const a = Math.abs(usd);
+  if (a >= 1e9) return `$${(a / 1e9).toFixed(2)}B`;
+  if (a >= 1e6) return `$${(a / 1e6).toFixed(a >= 1e8 ? 0 : 1)}M`;
+  if (a >= 1e5) return `$${Math.round(a / 1e3)}K`;
+  return `$${group(Math.round(a))}`;
+}
+
+/** The figures a case stands at: as the trade was read (trades.json), or live */
+export type Standing = { now: number; pnlUsd: number; pnlPct: number };
+
+/**
+ * What the case means, in one plain sentence, from the trade's own fields:
+ *   "Aurelius bought STONK at a $44.2M market cap. At $60.5M, the $419K buy is up $155K (+37%)."
+ *   "blknoiz06 shorted BTC at $60,512 with 10× leverage. At $52,939, the $2.17M position is up $310K (+125%)."
+ * `live` swaps in the figures the case is showing now; without it the sentence is the read of `t.at`.
+ */
+export function meaning(t: Pick<CaseTrade, "handle" | "coin" | "side" | "lev" | "board" | "entry" | "now" | "pnlUsd" | "pnlPct" | "sizeUsd">, live?: Standing): string {
+  const s = live ?? { now: t.now, pnlUsd: t.pnlUsd, pnlPct: t.pnlPct };
+  const move = `${s.pnlUsd < 0 ? "down" : "up"} ${short(s.pnlUsd)} (${s.pnlPct < 0 ? "−" : "+"}${Math.round(Math.abs(s.pnlPct))}%)`;
+  if (t.board === "perps") {
+    const px = (n: number) => `$${group(n, n < 100 ? 2 : 0)}`;
+    const verb = t.side === "short" ? "shorted" : "went long on";
+    return `${t.handle} ${verb} ${t.coin} at ${px(t.entry)}${t.lev ? ` with ${t.lev}× leverage` : ""}. At ${px(s.now)}, the ${short(t.sizeUsd)} position is ${move}.`;
+  }
+  const verb = t.side === "sell" ? "sold" : "bought";
+  return `${t.handle} ${verb} ${t.coin} at a ${short(t.entry)} market cap. At ${short(s.now)}, the ${short(t.sizeUsd)} ${t.side} is ${move}.`;
+}
+
 /** The day of a read as the page writes it, in UTC: "3 Dec 2026". */
 export function day(iso: string): string {
   const d = new Date(iso);

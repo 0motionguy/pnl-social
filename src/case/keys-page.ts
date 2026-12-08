@@ -7,14 +7,14 @@
 import tradesRaw from "./trades.json";
 import type { CaseTrade, Skin } from "./contract";
 import { CASE } from "./contract";
-import { HIT, WELL_BAND, createKeyedCase, legendSize, liveryGround, paintLegend, tabPath, type KeyedCase, type KeyedCaseOptions, type KeyedKey, type KeyMark } from "./keyed";
+import { HIT, WELL_BAND, createKeyedCase, legendSize, liveryGround, paintLegend, tabPath, type KeyedCase, type KeyedCaseOptions, type KeyedKey, type KeyMark, type LiveNow } from "./keyed";
 import { CUT, grown } from "./keyed-geometry";
 import { KH, createKeysCase, heightFor, keyBoxes, type KeyAction } from "./keys";
 import { SHOWN, type ShownTrade } from "./keys-cases";
 import { followPerps } from "./live-feed";
 import { followCoin } from "./live-coin";
 import { createPainter } from "./paint";
-import { CASES, skinOf } from "../showcase/cases";
+import { CASES, meaning, skinOf } from "../showcase/cases";
 
 /** a trade's case wears its own skin (trades.json `skin`), named as the showcase names it; its frame is that skin's case
  * grown for the keys (public/case/frames/<skin>-keys.webp) */
@@ -186,10 +186,13 @@ if (root) {
         const trade = trades.find((t) => t.id === fig.dataset.kc)! as ShownTrade, shown = SHOWN.find((s) => s.id === trade.id);
         const kc = kcOf.get(fig);
         if (!kc) continue;
+        // the case's sentence follows the same live figures as the case
+        const said = fig.querySelector<HTMLElement>("[data-kc-meaning]");
+        const live = (n: LiveNow) => { kc.live(n); if (said) said.textContent = meaning(trade, n); };
         if (trade.board === "perps" && shown?.trader.startsWith("perps:") && (trade.side === "long" || trade.side === "short")) {
-          followPerps({ wallet: shown.trader.slice("perps:".length), coin: trade.coin, side: trade.side }, (n) => kc.live(n));
+          followPerps({ wallet: shown.trader.slice("perps:".length), coin: trade.coin, side: trade.side }, live);
         } else if (trade.board !== "perps" && trade.mint && trade.gecko && trade.side === "buy") {
-          followCoin({ mint: trade.mint, entryCap: trade.entry, sizeUsd: trade.sizeUsd, capScale: trade.gecko.capScale, since: Date.parse(trade.at) }, (n) => kc.live(n));
+          followCoin({ mint: trade.mint, entryCap: trade.entry, sizeUsd: trade.sizeUsd, capScale: trade.gecko.capScale, since: Date.parse(trade.at) }, live);
         }
       }
     }

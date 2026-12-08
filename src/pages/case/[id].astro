@@ -5,6 +5,7 @@
 // any site (/embed/case/<id>, the one frameable page).
 import Base from "../../layouts/Base.astro";
 import { HOME, SHOWN, caseViews, discordEmbed } from "../../case/keys-cases";
+import { meaning } from "../../showcase/cases";
 import "../../styles/case-keys.css";
 
 export function getStaticPaths() {
@@ -16,7 +17,7 @@ const page = `${HOME}/case/${c.id}`;
 const title = `${c.t.handle} · ${c.what} · ${c.res}`;
 const blurb = `${c.t.handle}'s ${c.what} on PNL. Trade it, follow and copy the trader.`;
 const text = `${c.t.handle} ${c.what}: ${c.res} on PNL`;
-const embed = `<iframe src="${HOME}/embed/case/${c.id}" width="420" height="640" style="border:0;max-width:100%" loading="lazy" allow="clipboard-write; web-share" title="${c.t.handle}'s PNL case"></iframe>`;
+const embed = `<iframe src="${HOME}/embed/case/${c.id}" width="420" height="700" style="border:0;max-width:100%" loading="lazy" allow="clipboard-write; web-share" title="${c.t.handle}'s PNL case"></iframe>`;
 const x = `https://x.com/intent/post?${new URLSearchParams({ text, url: page })}`;
 const tg = `https://t.me/share/url?${new URLSearchParams({ url: page, text })}`;
 const live = c.t.board === "perps" ? "Follows the open position on Hyperliquid." : "Marked to the coin's market cap from CoinGecko, every 10 seconds.";
@@ -41,6 +42,10 @@ const live = c.t.board === "perps" ? "Follows the open position on Hyperliquid."
             <span class="kc-who">{c.t.handle}</span>
             <span class="kc-what">{c.what}</span>
           </p>
+          <p class="kc-mean" data-kc-meaning>{meaning(c.t)}</p>
+          <p class="kc-src">{c.t.board === "perps"
+            ? <>Position data from <a href="https://app.hyperliquid.xyz" target="_blank" rel="noopener">Hyperliquid</a></>
+            : <>Data provided by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko</a></>}</p>
         </figcaption>
       </figure>
       <aside class="cs-out" aria-labelledby="cs-share">

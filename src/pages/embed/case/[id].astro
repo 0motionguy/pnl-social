@@ -1,7 +1,7 @@
 ---
 // ONE INTERACTIVE CASE, FRAMED ON ANY SITE. The same 3D case and six keys as a case's own page, alone on a clear
 // page, so a website, a trading app or a blog can put it in an <iframe>:
-//   <iframe src="https://pnl.social/embed/case/<id>" width="420" height="660" style="border:0" loading="lazy"
+//   <iframe src="https://cases.pnl.social/embed/case/<id>" width="420" height="700" style="border:0" loading="lazy"
 //     allow="clipboard-write; web-share" title="..."></iframe>
 // Only /embed/* may be framed (public/_headers: frame-ancestors *, no X-Frame-Options); every other page keeps
 // frame-ancestors 'none'. A press never acts inside the frame: each key opens PNL in a new tab, where the person's own
@@ -9,6 +9,7 @@
 // light for the host page; without it the visitor's own setting holds.
 import Head from "../../../components/Head.astro";
 import { HOME, SHOWN, caseViews } from "../../../case/keys-cases";
+import { meaning } from "../../../showcase/cases";
 import "../../../styles/case-keys.css";
 
 export function getStaticPaths() {
@@ -46,6 +47,10 @@ const page = `${HOME}/case/${c.id}`;
             <span class="kc-what">{c.what}</span>
             <a class="ke-on" href={page} target="_blank" rel="noopener">on <b>PNL</b></a>
           </p>
+          <p class="kc-mean" data-kc-meaning>{meaning(c.t)}</p>
+          <p class="kc-src">{c.t.board === "perps"
+            ? <>Position data from <a href="https://app.hyperliquid.xyz" target="_blank" rel="noopener">Hyperliquid</a></>
+            : <>Data provided by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko</a></>}</p>
         </figcaption>
       </figure>
     </div>
@@ -63,9 +68,14 @@ const page = `${HOME}/case/${c.id}`;
   html.ke, html.ke body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
   .ke-main { height: 100%; display: grid; place-items: center; padding: 6px; box-sizing: border-box; }
   .ke .kc-row { width: 100%; height: 100%; align-items: center; }
-  .ke .kc { flex: none; width: min(100%, calc((100svh - 50px) * 0.7)); max-width: none; }
+  /* the caption under the case takes about 110px: the trade line, the sentence (two lines at most), the source and
+     the caption's own padding */
+  .ke .kc { flex: none; width: min(100%, calc((100svh - 110px) * 0.7)); max-width: none; }
+  .ke .kc-mean { display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .ke .kc-stage { aspect-ratio: 0.7; }
-  .ke .kc-cap { margin-top: 2px; }
+  /* the host's ground is unknown (a dark site that passes no ?theme), so the caption carries its own paper: readable
+     on any host, while the case itself still floats on the host's ground */
+  .ke .kc-cap { margin-top: 2px; padding: 6px 10px 7px; border-radius: 10px; background: var(--color-paper); color: var(--color-ink); }
   .ke-on { margin-left: auto; white-space: nowrap; color: var(--color-ink-3); text-decoration: none; font-size: var(--text-small); }
   .ke-on b { color: var(--color-ink); font-weight: 600; }
   .ke-on:hover { color: var(--color-ink); }

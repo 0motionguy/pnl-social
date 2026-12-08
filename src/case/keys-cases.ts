@@ -12,8 +12,8 @@ import { CASES, KIND, result, what } from "../showcase/cases";
 export type ShownTrade = CaseTrade & { mint?: string; chain?: string; gecko?: { capScale: number } };
 const trades = tradesRaw as unknown as ShownTrade[];
 export const SITE = "https://pnl.meme";
-/** where the cases are published: the share link and the embed code point here */
-export const HOME = "https://pnl.social";
+/** where the cases are published: the share link and the embed code point here (astro.config.mjs `site`, from SITE_URL) */
+export const HOME = String(import.meta.env.SITE ?? "http://127.0.0.1:4321").replace(/\/$/, "");
 
 /** `coinPage` is the coin's screen on PNL, `traderPage` the trader's; a perps trader with no page there opens their
  *  passport (their public perps account). */

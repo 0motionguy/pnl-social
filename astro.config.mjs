@@ -22,7 +22,9 @@ const marketDoor = () => ({
 });
 
 export default defineConfig({
-  site: "https://pnl.social",
+  // Where the site is published: share links, the embed code and link previews point here. Set SITE_URL for a build
+  // you deploy (SITE_URL=https://cases.example npm run build); without it they point at the dev server.
+  site: (process.env.SITE_URL?.trim() || "http://127.0.0.1:4321").replace(/\/$/, ""),
   output: "static",
   devToolbar: { enabled: false },
   vite: { build: { target: "es2022" }, plugins: [marketDoor()] },
