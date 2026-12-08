@@ -13,7 +13,7 @@
     "cases": "node scripts/build-cases.ts",
     "stills": "node scripts/case-still.cjs",
     "telegram:post": "node scripts/telegram-post.ts",
-    "check": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p worker/tsconfig.json"
+    "check": "astro sync && tsc --noEmit -p tsconfig.json && tsc --noEmit -p worker/tsconfig.json"
   },
   "dependencies": {
     "@phosphor-icons/core": "2.1.1",
