@@ -14,7 +14,7 @@ import { SHOWN, type ShownTrade } from "./keys-cases";
 import { followPerps } from "./live-feed";
 import { followCoin } from "./live-coin";
 import { createPainter } from "./paint";
-import { CASES, meaning, skinOf } from "../showcase/cases";
+import { CASES, day, meaning, skinOf } from "../showcase/cases";
 
 /** a trade's case wears its own skin (trades.json `skin`), named as the showcase names it; its frame is that skin's case
  * grown for the keys (public/case/frames/<skin>-keys.webp) */
@@ -190,7 +190,15 @@ if (root) {
         const said = fig.querySelector<HTMLElement>("[data-kc-meaning]");
         const live = (n: LiveNow) => { kc.live(n); if (said) said.textContent = meaning(trade, n); };
         if (trade.board === "perps" && shown?.trader.startsWith("perps:") && (trade.side === "long" || trade.side === "short")) {
-          followPerps({ wallet: shown.trader.slice("perps:".length), coin: trade.coin, side: trade.side }, live);
+          // what the page says about the position follows what Hyperliquid says: live while the trader holds it; once it is
+          // gone, the case stays the trade as PNL read it, and the page and its sentence say so, with the read's day
+          const note = document.querySelector<HTMLElement>("[data-cs-live]"), noteText = note?.querySelector<HTMLElement>("span");
+          const held = (open: boolean) => {
+            if (note) note.dataset.state = open ? "open" : "closed";
+            if (noteText) noteText.textContent = open ? "Live. Follows the open position on Hyperliquid." : `Closed since PNL's read on ${day(trade.at)}. The case shows the trade as it was read.`;
+            if (!open && said) said.textContent = `At PNL's read on ${day(trade.at)}: ${meaning(trade)} The position has closed since.`;
+          };
+          followPerps({ wallet: shown.trader.slice("perps:".length), coin: trade.coin, side: trade.side }, live, held);
         } else if (trade.board !== "perps" && trade.mint && trade.gecko && trade.side === "buy") {
           followCoin({ mint: trade.mint, entryCap: trade.entry, sizeUsd: trade.sizeUsd, capScale: trade.gecko.capScale, since: Date.parse(trade.at) }, live);
         }

@@ -20,7 +20,9 @@ const text = `${c.t.handle} ${c.what}: ${c.res} on PNL`;
 const embed = `<iframe src="${HOME}/embed/case/${c.id}" width="420" height="700" style="border:0;max-width:100%" loading="lazy" allow="clipboard-write; web-share" title="${c.t.handle}'s PNL case"></iframe>`;
 const x = `https://x.com/intent/post?${new URLSearchParams({ text, url: page })}`;
 const tg = `https://t.me/share/url?${new URLSearchParams({ url: page, text })}`;
-const live = c.t.board === "perps" ? "Follows the open position on Hyperliquid." : "Marked to the coin's market cap from CoinGecko, every 10 seconds.";
+// A perps case says "live" only once Hyperliquid has said the trader still holds the position (keys-page.ts); until then,
+// and without script, the line says what the case does, which is true either way.
+const live = c.t.board === "perps" ? "Follows the position on Hyperliquid while the trader holds it." : "Live. Marked to the coin's market cap from CoinGecko, every 10 seconds.";
 ---
 <Base title={title} description={blurb} image={`${HOME}/case/still/${c.id}.png`} url={page} discord={discordEmbed(c.id)}>
   <main class="kc-page cs" aria-labelledby="cs-h">
@@ -49,7 +51,7 @@ const live = c.t.board === "perps" ? "Follows the open position on Hyperliquid."
         </figcaption>
       </figure>
       <aside class="cs-out" aria-labelledby="cs-share">
-        <p class="cs-live"><i aria-hidden="true"></i>Live. {live}</p>
+        <p class="cs-live" data-cs-live data-state={c.t.board === "perps" ? "reading" : "open"}><i aria-hidden="true"></i><span>{live}</span></p>
         <h2 id="cs-share" class="cs-t">Pass it on</h2>
         <ul class="cs-ways">
           <li><a class="cs-way" href={x} target="_blank" rel="noopener" data-here>Post on X</a></li>
@@ -57,7 +59,7 @@ const live = c.t.board === "perps" ? "Follows the open position on Hyperliquid."
           <li><button class="cs-way" type="button" data-copy={page} data-done="Link copied" data-here>Copy link for Discord</button></li>
         </ul>
         <h2 class="cs-t">Put the case on your site</h2>
-        <p class="cs-note">The live case, keys and all. Each key opens PNL in a new tab.</p>
+        <p class="cs-note">The case itself, keys and all. Each key opens PNL in a new tab.</p>
         <pre class="cs-code"><code data-here>{embed}</code></pre>
         <button class="cs-way cs-copy" type="button" data-copy={embed} data-done="Code copied" data-here>Copy embed code</button>
         <p class="kc-h" aria-live="polite" data-cs-say></p>
@@ -84,8 +86,11 @@ const live = c.t.board === "perps" ? "Follows the open position on Hyperliquid."
   .cs .kc-row { align-items: center; gap: var(--space-2xl); }
   .cs .kc { flex: 0 1 min(480px, max(54svh, 24rem)); }
   .cs-out { flex: 0 1 380px; min-width: 0; display: grid; gap: var(--space-sm); }
-  .cs-live { margin: 0 0 var(--space-sm); display: flex; align-items: center; gap: 8px; font-size: var(--text-small); color: var(--color-ink-2); }
-  .cs-live i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--color-accent); box-shadow: 0 0 0 4px color-mix(in oklab, var(--color-accent) 22%, transparent); }
+  .cs-live { margin: 0 0 var(--space-sm); display: flex; align-items: flex-start; gap: 8px; font-size: var(--text-small); color: var(--color-ink-2); }
+  /* the dot sits on the first line when the line wraps */
+  .cs-live i { flex: none; margin-top: calc((1lh - 8px) / 2); width: 8px; height: 8px; border-radius: 50%; background: var(--color-accent); box-shadow: 0 0 0 4px color-mix(in oklab, var(--color-accent) 22%, transparent); }
+  /* the green dot is for a case that is live; a position not yet read, or closed, gets a plain one */
+  .cs-live:not([data-state="open"]) i { background: var(--color-ink-3, #6b6b74); box-shadow: none; }
   .cs-t { margin: var(--space-md) 0 0; font-size: var(--text-body); font-weight: 600; color: var(--color-ink); }
   .cs-note { margin: 0; font-size: var(--text-small); color: var(--color-ink-2); }
   .cs-ways { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-xs); }

@@ -5,7 +5,9 @@
 //
 // What the case shows is the position as Hyperliquid states it: profit = size x (mark - entry), its return on the margin
 // the position stands on (entry value / leverage, Hyperliquid's return on equity), its size at the mark. A position that
-// is gone, flipped to the other side, or on another coin leaves the case as the trade it was: the replay.
+// is gone, flipped to the other side, or on another coin leaves the case as the trade it was: the replay. Whether the
+// position is still held is told to `held` (true or false, each time it changes), so the page never calls a closed
+// position live; a read that fails tells nothing.
 import type { LiveNow } from "./keyed";
 
 const INFO = "https://api.hyperliquid.xyz/info";
@@ -17,9 +19,10 @@ const PAINT_MS = 500;
 type Position = { szi: number; entry: number; lev: number };
 export type PerpsFollow = { wallet: string; coin: string; side: "long" | "short" };
 
-async function position(f: PerpsFollow, signal: AbortSignal): Promise<Position | null> {
+/** The position as Hyperliquid states it; null when the wallet does not hold it, undefined when the read failed. */
+async function position(f: PerpsFollow, signal: AbortSignal): Promise<Position | null | undefined> {
   const r = await fetch(INFO, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: "clearinghouseState", user: f.wallet }), signal });
-  if (!r.ok) return null;
+  if (!r.ok) return undefined;
   const d = (await r.json()) as { assetPositions?: { position: { coin: string; szi: string; entryPx: string; leverage: { value: number } } }[] };
   const p = d.assetPositions?.find((a) => a.position.coin === f.coin)?.position;
   if (!p) return null;
@@ -35,16 +38,21 @@ const stand = (p: Position, mark: number, at: number): LiveNow => {
 };
 
 /** Follow the position; `show` gets the present at most every PAINT_MS. Returns the stop. */
-export function followPerps(f: PerpsFollow, show: (n: LiveNow) => void): () => void {
+export function followPerps(f: PerpsFollow, show: (n: LiveNow) => void, held?: (open: boolean) => void): () => void {
   const ctl = new AbortController();
-  let pos: Position | null = null, mark = 0, painted = 0, timer = 0, ws: WebSocket | null = null, again = 0;
+  let pos: Position | null = null, mark = 0, painted = 0, timer = 0, ws: WebSocket | null = null, again = 0, told: boolean | null = null;
   const paint = () => {
     if (!pos || !(mark > 0)) return;
     const at = Date.now();
     if (at - painted < PAINT_MS) { if (!timer) timer = window.setTimeout(() => { timer = 0; paint(); }, PAINT_MS - (at - painted)); return; }
     painted = at; show(stand(pos, mark, at));
   };
-  const read = () => position(f, ctl.signal).then((p) => { pos = p; paint(); }, () => {});
+  const read = () => position(f, ctl.signal).then((p) => {
+    if (p === undefined) return;
+    pos = p;
+    if (told !== (p !== null)) { told = p !== null; held?.(told); }
+    paint();
+  }, () => {});
   const open = () => {
     if (ctl.signal.aborted) return;
     ws = new WebSocket(WS);
