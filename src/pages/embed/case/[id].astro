@@ -66,6 +66,11 @@ const page = `${HOME}/case/${c.id}`;
 <style is:global>
   /* the frame is the host's: no page ground, no bar, no scroll; the case fills the frame's height and stays whole */
   html.ke, html.ke body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+  /* A browser paints an opaque ground behind a frame whose colour scheme differs from the host page's, and the frame
+     cannot see the host's. Most sites declare none, which is light, so the frame stays light-scheme (and so transparent
+     there) for every visitor, also one whose own setting is dark; only a host that asks for ?theme=dark gets a dark one.
+     The caption's colours still follow the visitor or the theme: it carries its own paper. */
+  html.ke:not([data-theme="dark"]) { color-scheme: light; }
   .ke-main { height: 100%; display: grid; place-items: center; padding: 6px; box-sizing: border-box; }
   .ke .kc-row { width: 100%; height: 100%; align-items: center; }
   /* the caption under the case takes about 110px: the trade line, the sentence (two lines at most), the source and

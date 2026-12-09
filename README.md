@@ -36,8 +36,8 @@ A **PNL case** is the trade itself, rendered as a 3D object:
 - **Who** made it (the trader, their rank), **what** (the coin, buy or short, the size), **the result** in dollars and
   percent, and the **price path** from before the entry to now.
 - **Live.** A Solana coin case reads the coin's market from **CoinGecko** every 10 seconds while it is on screen. The
-  chart runs on from the trade to the latest price and the profit counts with it. A perps case follows the open position
-  on Hyperliquid.
+  chart runs on from the trade to the latest price and the profit counts with it. A perps case follows the position on
+  Hyperliquid while the trader holds it; once it is closed, the page says so and the case stays the trade as PNL read it.
 - **Said in one line.** Under the case, a plain sentence says what the trade means, worked out from the case's own
   figures and updated with every live read: "Aurelius bought STONK at a $44.2M market cap. At $57.1M, the $419K buy is
   up $123K (+29%)."
@@ -135,7 +135,9 @@ Paste this in any page to frame Aurelius's live STONK case from the demo site (a
 </p>
 
 - `?theme=dark` or `?theme=light` sets the caption's light to match the host page; without it the visitor's own setting
-  holds, and the caption keeps its own ground so it reads on any page.
+  holds, and the caption keeps its own ground so it reads on any page. The frame itself stays transparent on a host
+  that declares no colour scheme, whatever the visitor's setting; a host that declares `color-scheme: dark` passes
+  `?theme=dark`.
 - The embed page is the only path any site may frame (`frame-ancestors *` on `/embed/*`, `'none'` everywhere else,
   see [`public/_headers`](public/_headers)).
 - Keys are real links (`<a target="_blank">`) laid over the 3D keycaps, so they work with a keyboard and a screen reader
