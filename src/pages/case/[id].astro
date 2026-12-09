@@ -14,7 +14,8 @@ export function getStaticPaths() {
 const { id } = Astro.params;
 const c = caseViews("case").find((x) => x.id === id)!;
 const page = `${HOME}/case/${c.id}`;
-const title = `${c.t.handle} · ${c.what} · ${c.res}`;
+// the result is the trade as PNL read it; the case itself is live, so the title says which figure it names
+const title = `${c.t.handle} · ${c.what} · ${c.res} at PNL's read`;
 const blurb = `${c.t.handle}'s ${c.what} on PNL. Trade it, follow and copy the trader.`;
 const text = `${c.t.handle} ${c.what}: ${c.res} on PNL`;
 const embed = `<iframe src="${HOME}/embed/case/${c.id}" width="420" height="700" style="border:0;max-width:100%" loading="lazy" allow="clipboard-write; web-share" title="${c.t.handle}'s PNL case"></iframe>`;
@@ -101,6 +102,7 @@ const live = c.t.board === "perps" ? "Follows the position on Hyperliquid while 
 </Base>
 
 <style is:global>
+  @font-face { font-family: "PNL Case Display"; src: url(/case/fonts/Anton-Regular.ttf) format("truetype"); font-display: swap; }
   .cs .kc-row { align-items: center; gap: var(--space-2xl); }
   .cs .kc { flex: 0 1 min(480px, max(54svh, 24rem)); }
   .cs-out { flex: 0 1 380px; min-width: 0; display: grid; gap: var(--space-sm); }
@@ -121,12 +123,15 @@ const live = c.t.board === "perps" ? "Follows the position on Hyperliquid while 
   .cs-coin { display: grid; gap: var(--space-xs); }
   .cs-coin[hidden] { display: none; }
   .cs-coin .cs-t { margin-top: 0; }
-  .cs-facts { margin: 0; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); border: 1px solid var(--color-rule); border-radius: 10px; }
-  .cs-facts > div { padding: var(--space-sm); min-width: 0; }
+  /* the figures in the case's own display face (Anton, served for the case at /case/fonts), on the case's blue and red
+     edge, so the block reads as part of the case and not as a table beside it */
+  .cs-facts { margin: 0; position: relative; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); border-radius: 12px; background: var(--color-paper-2); overflow: hidden; }
+  .cs-facts::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: linear-gradient(90deg, #0b2a7a 0 62%, #d6001c 62% 100%); }
+  .cs-facts > div { padding: var(--space-md) var(--space-sm) var(--space-sm); min-width: 0; }
   .cs-facts > div + div { border-left: 1px solid var(--color-rule); }
-  .cs-facts dt { font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-ink-2); }
-  .cs-facts dd { margin: 2px 0 0; font-size: 1.375rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--color-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .cs-facts dd.cs-sub { margin-top: 0; font-size: 0.75rem; font-weight: 400; color: var(--color-ink-2); white-space: normal; }
+  .cs-facts dt { font-family: var(--font-mono); font-size: 0.625rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-ink-2); }
+  .cs-facts dd { margin: 4px 0 0; font-family: "PNL Case Display", "Anton", var(--font-sans); font-size: 2rem; line-height: 1; letter-spacing: 0.01em; font-variant-numeric: tabular-nums; color: var(--color-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cs-facts dd.cs-sub { margin-top: 6px; font-family: var(--font-sans); font-size: 0.75rem; line-height: 1.35; letter-spacing: 0; color: var(--color-ink-2); white-space: normal; }
   .cs-coin .cs-facts dd[data-tone="up"], .cs-coin p[data-tone="up"] { color: var(--color-accent); }
   .cs-coin .cs-facts dd[data-tone="down"], .cs-coin p[data-tone="down"] { color: var(--color-neg); }
   .cs-coin p[data-f="auth"]:empty { display: none; }

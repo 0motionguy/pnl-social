@@ -34,7 +34,9 @@ test("the authority sentence states only what CoinGecko states, and a held autho
   assert.equal(held.authorityTone, "down");
 });
 
-test("a top-10 share over half the supply is a warning; a read with nothing to say is no block", () => {
+test("a top-10 share over 40 % of the supply is a warning; a read with nothing to say is no block", () => {
+  assert.equal(holderWords(read({ top10Pct: 45.9 }), BUY)!.top10Tone, "down");
+  assert.equal(holderWords(read({ top10Pct: 40 }), BUY)!.top10Tone, null);
   assert.equal(holderWords(read({ top10Pct: 61.2 }), BUY)!.top10Tone, "down");
   assert.equal(holderWords(read({ top10Pct: 61.2 }), BUY)!.top10, "61.2%");
   assert.equal(holderWords(read({ holders: null, top10Pct: null, score: null }), BUY), null);

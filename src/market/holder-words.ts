@@ -43,7 +43,8 @@ export function holderWords(r: HolderRead, since: number): HolderWords | null {
     holders: r.holders === null ? "—" : n(r.holders),
     change, changeTone,
     top10: r.top10Pct === null ? "—" : `${r.top10Pct.toFixed(1)}%`,
-    top10Tone: r.top10Pct !== null && r.top10Pct > 50 ? "down" : null,
+    // over 40 % in ten wallets: on a memecoin they can move the price on their own
+    top10Tone: r.top10Pct !== null && r.top10Pct > 40 ? "down" : null,
     score: r.score === null ? "—" : r.score.toFixed(1),
     authority,
     authorityTone: m === "held" || z === "held" ? "down" : null,
