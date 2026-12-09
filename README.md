@@ -224,6 +224,10 @@ runs on its own with a CoinGecko key.
 PNL's trade sources, its trader rankings and scores, its wallet and copy-trading engine and its internal APIs are not
 part of it. The five cases ship as a seed file with the figures a case shows and nothing about how they were found.
 
+## Team
+
+Built by [@itsmiroko](https://x.com/itsmiroko), PNL's founder.
+
 ## License
 
 Code: [MIT](LICENSE). The PNL name, logo, the case frame artwork, the traders' pictures and the coin images are not
