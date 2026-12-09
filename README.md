@@ -20,7 +20,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/media/case-page-live.png" alt="Aurelius's STONK buy on its own page, marked to CoinGecko's market cap, with its one-line reading and the CoinGecko credit under it" width="720" /><br />
+  <img src="docs/media/case-page-live.png" alt="Aurelius's STONK buy on its own page, marked to CoinGecko's market cap, with its one-line reading, the CoinGecko credit under it, and the coin since the trade: holders, top-10 share, GeckoTerminal score" width="720" /><br />
   <sub>Aurelius's STONK buy at <a href="https://cases.pnl.social/case/pump-aurelius-stonk">cases.pnl.social</a>, marked to CoinGecko's market cap on 9 December. Under the case: what the trade means, in one line that moves with the market.</sub>
 </p>
 
