@@ -178,7 +178,7 @@ npm run dev                   # http://127.0.0.1:4321
 | `npm run cases` | Rebuilds `src/case/trades.json` from `data/cases.seed.json` and CoinGecko candles |
 | `npm run stills` | Renders each case's picture (link previews, the front page); `-- --front` renders the straight-on Telegram picture |
 | `npm run build` then `npm run preview` | The production build on a local Cloudflare Worker |
-| `npm test` | The CoinGecko client's tests, offline: Demo pool path, Pro fallback, holders now and at the trade, rate limits, redirects refused, mint checks |
+| `npm test` | The CoinGecko client's tests, offline: Demo pool path, Pro fallback, holders now and at the trade and what the page says about them, rate limits, redirects refused, mint checks |
 | `npm run check` | Type check |
 
 Deploying to your own Cloudflare account:

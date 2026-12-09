@@ -13,7 +13,7 @@
     "cases": "node scripts/build-cases.ts",
     "stills": "node scripts/case-still.cjs",
     "telegram:post": "node scripts/telegram-post.ts",
-    "test": "node --test src/market/coingecko.test.ts",
+    "test": "node --test src/market/coingecko.test.ts src/market/holder-words.test.ts",
     "check": "astro sync && tsc --noEmit -p tsconfig.json && tsc --noEmit -p worker/tsconfig.json"
   },
   "dependencies": {

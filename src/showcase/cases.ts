@@ -40,7 +40,8 @@ function short(usd: number): string {
   if (a >= 1e9) return `$${(a / 1e9).toFixed(2)}B`;
   if (a >= 1e6) return `$${(a / 1e6).toFixed(a >= 1e8 ? 0 : 1)}M`;
   if (a >= 1e5) return `$${Math.round(a / 1e3)}K`;
-  return `$${group(Math.round(a))}`;
+  // whole dollars the way the case writes its profit (paint.ts profit()): never rounded up, so the two agree to the dollar
+  return `$${group(Math.floor(a))}`;
 }
 
 /** The figures a case stands at: as the trade was read (trades.json), or live */

@@ -121,7 +121,7 @@ const live = c.t.board === "perps" ? "Follows the position on Hyperliquid while 
   .cs-coin { display: grid; gap: var(--space-xs); }
   .cs-coin[hidden] { display: none; }
   .cs-coin .cs-t { margin-top: 0; }
-  .cs-facts { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--color-rule); border-radius: 10px; }
+  .cs-facts { margin: 0; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); border: 1px solid var(--color-rule); border-radius: 10px; }
   .cs-facts > div { padding: var(--space-sm); min-width: 0; }
   .cs-facts > div + div { border-left: 1px solid var(--color-rule); }
   .cs-facts dt { font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-ink-2); }

@@ -186,9 +186,16 @@ if (root) {
         const trade = trades.find((t) => t.id === fig.dataset.kc)! as ShownTrade, shown = SHOWN.find((s) => s.id === trade.id);
         const kc = kcOf.get(fig);
         if (!kc) continue;
-        // the case's sentence follows the same live figures as the case
         const said = fig.querySelector<HTMLElement>("[data-kc-meaning]");
-        const live = (n: LiveNow) => { kc.live(n); if (said) said.textContent = meaning(trade, n); };
+        // the case's sentence follows the same live figures as the case, once the case shows them: while the opening
+        // replay runs, the case still shows the trade on its way, so the sentence waits and then names the latest reading
+        // until then the sentence says it is the read, so it never passes for the figure the replay is showing
+        const followed = (trade.board === "perps" && shown?.trader.startsWith("perps:")) || (trade.board !== "perps" && !!trade.mint && !!trade.gecko && trade.side === "buy");
+        if (followed && said) said.textContent = `At PNL's read on ${day(trade.at)}: ${meaning(trade)}`;
+        let latest: LiveNow | null = null, landed = false;
+        const say = () => { if (said && latest) said.textContent = meaning(trade, latest); };
+        void kc.landed.then(() => { landed = true; say(); });
+        const live = (n: LiveNow) => { kc.live(n); latest = n; if (landed) say(); };
         if (trade.board === "perps" && shown?.trader.startsWith("perps:") && (trade.side === "long" || trade.side === "short")) {
           // what the page says about the position follows what Hyperliquid says: live while the trader holds it; once it is
           // gone, the case stays the trade as PNL read it, and the page and its sentence say so, with the read's day

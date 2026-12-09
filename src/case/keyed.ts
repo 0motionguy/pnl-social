@@ -73,6 +73,9 @@ export type KeyedCase = {
   open(): void;
   /** the opening has played (or the case is out of view and ready) */
   shown: Promise<void>;
+  /** the opening replay has reached the trade's last point: from here on the case shows live figures as they come, so a
+   *  caption beside it may follow them too without naming figures the case does not show yet */
+  landed: Promise<void>;
   /** a key says something else for a moment (SHARE: COPIED, with its mark); null puts its own word back */
   relabel(action: KeyAction, word: string | null, mark?: KeyMark): void;
   /** the position is open and moved (live-feed.ts): the case stops replaying and shows it as it stands now */
@@ -781,6 +784,7 @@ export function createKeyedCase(canvas: HTMLCanvasElement, o: KeyedCaseOptions):
     runBeam(glow, clock);
     if (!reduced && replay.on) {
       const t = clock - replay.t0;
+      if (t > DUR) resolveLanded();
       // the chart and the figures from one sample of the trade, at the chart's rate: the tag riding the line and NOW
       // always name the same price (at separate rates the tag disagrees with NOW while the figures run at 10 a second)
       const rate = Math.min(REPLAY_FPS, Math.max(rateOf("chart"), rateOf("figures")));
@@ -872,6 +876,8 @@ export function createKeyedCase(canvas: HTMLCanvasElement, o: KeyedCaseOptions):
   // ---- boot: paint everything, compile and upload out of sight; the page opens it ----
   let resolveShown!: () => void;
   const shown = new Promise<void>((r) => { resolveShown = r; });
+  let resolveLanded!: () => void;
+  const landed = new Promise<void>((r) => { resolveLanded = r; });
   let dead = false, opened = false;
   applyTheme();
   fit();
@@ -902,7 +908,7 @@ export function createKeyedCase(canvas: HTMLCanvasElement, o: KeyedCaseOptions):
     if (!inView) resolveShown();
     if (reduced) {
       canvas.dataset.state = "shown";
-      phase = "live"; applyTheme(); resolveShown();
+      phase = "live"; applyTheme(); resolveShown(); resolveLanded();
     } else {
       // shown once its first frames are drawn (frame(), WARM)
       phase = "opening"; openedAt = clock; warm = WARM;
@@ -922,6 +928,7 @@ export function createKeyedCase(canvas: HTMLCanvasElement, o: KeyedCaseOptions):
       wake(0.3);
     },
     shown,
+    landed,
     live(n) {
       // the trade is the present: its last price joins the path, the figures read the mark, the header says LIVE
       const tr = trade as CaseTrade, first = !following;
