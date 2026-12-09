@@ -4,7 +4,7 @@
 //   npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { CoinGeckoError, isMint, ohlcv, token, topPool, type CoinGeckoConfig } from "./coingecko.ts";
+import { CoinGeckoError, holders, isMint, ohlcv, token, topPool, type CoinGeckoConfig } from "./coingecko.ts";
 
 const MINT = "9Pq7aLAbhDG2tTnS22cm6kuysZVcZpLFE368HWuypump";
 const POOL = "7XawhbbxtsRcQA8KTkHT9f9nc6d69UwqCDh6U5EEbEmX";
@@ -91,6 +91,45 @@ test("token() takes the market cap, else the FDV, and refuses a token with no pr
   assert.equal(fdvOnly.capIsFdv, true);
   assert.equal(fdvOnly.imageUrl, null, "only https pictures are passed on");
   await assert.rejects(token(cfg({ data: { attributes: { price_usd: null } } }), MINT), /no price/);
+});
+
+const INFO = {
+  data: { attributes: {
+    address: MINT, gt_score: 62.6, holders: { count: 2037, distribution_percentage: { top_10: "31.9" } }, mint_authority: "no", freeze_authority: "yes",
+  } },
+};
+const CHART = { data: { attributes: { token_holders_list: [["2026-12-02T05:00:00Z", 1362], ["2026-12-08T19:00:00Z", 1900], ["bad", 1], ["2026-12-08T21:00:00Z", "x"]] } } };
+const NOW = Date.parse("2026-12-09T05:00:00Z");
+
+test("holders() reads the info and the count nearest the trade from the holders chart", async () => {
+  const { f, asked } = fakeFetch((u) => ({ body: u.pathname.endsWith("/holders_chart") ? CHART : INFO }));
+  const read = await holders({ key: KEY, plan: "pro", fetch: f }, MINT, Date.parse("2026-12-08T19:19:57Z"), NOW);
+  assert.deepEqual(read, {
+    mint: MINT, holders: 2037, top10Pct: 31.9, score: 62.6, mintAuthority: "renounced", freezeAuthority: "held",
+    then: { count: 1900, at: Date.parse("2026-12-08T19:00:00Z") }, at: NOW,
+  });
+  assert.equal(asked[0]!.url.pathname, `/api/v3/onchain/networks/solana/tokens/${MINT}/info`);
+  assert.equal(asked[1]!.url.pathname, `/api/v3/onchain/networks/solana/tokens/${MINT}/holders_chart`);
+  assert.equal(asked[1]!.url.searchParams.get("days"), "7");
+});
+
+test("holders() asks 30 days back for an older trade, and keeps the rest when the chart is refused (a Demo key)", async () => {
+  const older = fakeFetch((u) => ({ body: u.pathname.endsWith("/holders_chart") ? CHART : INFO }));
+  await holders({ key: KEY, plan: "pro", fetch: older.f }, MINT, NOW - 20 * 86_400_000, NOW);
+  assert.equal(older.asked[1]!.url.searchParams.get("days"), "30");
+  const demo = fakeFetch((u) => (u.pathname.endsWith("/holders_chart") ? { status: 401 } : { body: INFO }));
+  const read = await holders({ key: KEY, plan: "demo", fetch: demo.f }, MINT, NOW - 3_600_000, NOW);
+  assert.equal(read.then, null);
+  assert.equal(read.holders, 2037);
+});
+
+test("holders() refuses an answer about another token, and states nothing it was not told", async () => {
+  const other = fakeFetch(() => ({ body: { data: { attributes: { ...INFO.data.attributes, address: POOL } } } }));
+  await assert.rejects(holders({ key: KEY, plan: "pro", fetch: other.f }, MINT, 0, NOW), /another token/);
+  const bare = fakeFetch(() => ({ body: { data: { attributes: { address: MINT, gt_score: 140, mint_authority: null } } } }));
+  const read = await holders({ key: KEY, plan: "pro", fetch: bare.f }, MINT, 0, NOW);
+  assert.deepEqual([read.holders, read.top10Pct, read.score, read.mintAuthority, read.then], [null, null, null, null, null]);
+  assert.equal(bare.asked.length, 1, "no time asked, no chart read");
 });
 
 test("a token with no listed pool is reported, not guessed", async () => {

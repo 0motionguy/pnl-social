@@ -4,7 +4,7 @@
 // is the live 3D case with its six keys, then the ways to pass it on, and the <iframe> code that puts the case itself on
 // any site (/embed/case/<id>, the one frameable page).
 import Base from "../../layouts/Base.astro";
-import { HOME, SHOWN, caseViews, discordEmbed } from "../../case/keys-cases";
+import { HOME, SHOWN, caseViews, discordEmbed, type ShownTrade } from "../../case/keys-cases";
 import { meaning } from "../../showcase/cases";
 import "../../styles/case-keys.css";
 
@@ -22,6 +22,9 @@ const x = `https://x.com/intent/post?${new URLSearchParams({ text, url: page })}
 const tg = `https://t.me/share/url?${new URLSearchParams({ url: page, text })}`;
 // A perps case says "live" only once Hyperliquid has said the trader still holds the position (keys-page.ts); until then,
 // and without script, the line says what the case does, which is true either way.
+// A Solana coin case also shows who holds the coin now against the trade (coin-holders.ts), from CoinGecko.
+const st = c.t as ShownTrade;
+const coin = st.board !== "perps" && st.mint && st.gecko ? { mint: st.mint, since: Date.parse(st.at) } : null;
 const live = c.t.board === "perps" ? "Follows the position on Hyperliquid while the trader holds it." : "Live. Marked to the coin's market cap from CoinGecko, every 10 seconds.";
 ---
 <Base title={title} description={blurb} image={`${HOME}/case/still/${c.id}.png`} url={page} discord={discordEmbed(c.id)}>
@@ -52,6 +55,18 @@ const live = c.t.board === "perps" ? "Follows the position on Hyperliquid while 
       </figure>
       <aside class="cs-out" aria-labelledby="cs-share">
         <p class="cs-live" data-cs-live data-state={c.t.board === "perps" ? "reading" : "open"}><i aria-hidden="true"></i><span>{live}</span></p>
+        {coin && (
+          <section class="cs-coin" data-cs-coin data-mint={coin.mint} data-since={coin.since} hidden aria-labelledby="cs-coin-h">
+            <h2 id="cs-coin-h" class="cs-t">The coin since the trade</h2>
+            <dl class="cs-facts">
+              <div><dt>Holders</dt><dd data-f="holders">—</dd><dd class="cs-sub" data-f="holdersThen"></dd></div>
+              <div><dt>Top 10 hold</dt><dd data-f="top10">—</dd><dd class="cs-sub">of the supply</dd></div>
+              <div><dt>GT score</dt><dd data-f="score">—</dd><dd class="cs-sub">out of 100</dd></div>
+            </dl>
+            <p class="cs-note" data-f="auth"></p>
+            <p class="cs-note cs-credit">Holder data provided by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko</a></p>
+          </section>
+        )}
         <h2 id="cs-share" class="cs-t">Pass it on</h2>
         <ul class="cs-ways">
           <li><a class="cs-way" href={x} target="_blank" rel="noopener" data-here>Post on X</a></li>
@@ -69,6 +84,9 @@ const live = c.t.board === "perps" ? "Follows the position on Hyperliquid while 
   </main>
   <script>
     import "../../case/keys-page";
+    import { showHolders } from "../../case/coin-holders";
+    const holdersBlock = document.querySelector<HTMLElement>("[data-cs-coin]");
+    if (holdersBlock) void showHolders(holdersBlock);
     const say = document.querySelector<HTMLElement>("[data-cs-say]");
     for (const b of document.querySelectorAll<HTMLButtonElement>("button[data-copy]")) {
       const label = b.textContent ?? "";
@@ -99,5 +117,19 @@ const live = c.t.board === "perps" ? "Follows the position on Hyperliquid while 
   .cs-way:active { transform: scale(0.98); }
   .cs-way:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
   .cs-code { margin: 0; padding: var(--space-sm); border-radius: 10px; background: var(--color-paper-3, rgba(12, 12, 16, 0.05)); font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.75rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--color-ink-2); user-select: all; }
+  /* the coin since the trade: three figures in a row, a line of context under each */
+  .cs-coin { display: grid; gap: var(--space-xs); }
+  .cs-coin[hidden] { display: none; }
+  .cs-coin .cs-t { margin-top: 0; }
+  .cs-facts { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--color-rule); border-radius: 10px; }
+  .cs-facts > div { padding: var(--space-sm); min-width: 0; }
+  .cs-facts > div + div { border-left: 1px solid var(--color-rule); }
+  .cs-facts dt { font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-ink-2); }
+  .cs-facts dd { margin: 2px 0 0; font-size: 1.375rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--color-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cs-facts dd.cs-sub { margin-top: 0; font-size: 0.75rem; font-weight: 400; color: var(--color-ink-2); white-space: normal; }
+  .cs-coin .cs-facts dd[data-tone="up"], .cs-coin p[data-tone="up"] { color: var(--color-accent); }
+  .cs-coin .cs-facts dd[data-tone="down"], .cs-coin p[data-tone="down"] { color: var(--color-neg); }
+  .cs-coin p[data-f="auth"]:empty { display: none; }
+  .cs-credit a { color: inherit; }
   @media (max-width: 700px) { .cs-out { flex-basis: 100%; } }
 </style>

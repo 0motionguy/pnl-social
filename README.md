@@ -74,6 +74,8 @@ browser only talks to this site's own `/api/market/*` door, which calls CoinGeck
 | `GET /onchain/networks/solana/tokens/{mint}` | Price, market cap (FDV when the cap is not reported), 24 h volume, the coin's image. The case's NOW, its profit and its return are worked out from the market cap. | Every 10 s while a case is visible ([`live-coin.ts`](src/case/live-coin.ts)) |
 | `GET /onchain/networks/solana/tokens/{mint}/ohlcv/hour` | The hourly closes since the trade, joined to the case's chart so the line runs from the entry to the live price. | Once, when a case goes live |
 | `GET /onchain/networks/solana/tokens/{mint}/ohlcv/minute?aggregate=5` | The 24 hours of 5-minute closes before the trade: the chart each case is drawn with. | At build time ([`build-cases.ts`](scripts/build-cases.ts)) |
+| `GET /onchain/networks/solana/tokens/{mint}/info` | "The coin since the trade" beside a coin case: holders now, the share the ten largest holders hold, GeckoTerminal's score, and whether anyone can still mint or freeze. | Once, when a case page opens ([`coin-holders.ts`](src/case/coin-holders.ts)), cached 5 min |
+| `GET /onchain/networks/solana/tokens/{mint}/holders_chart?days=7` (30 for an older trade) | The holder count nearest the trade, so the page says how many holders the coin gained or lost since the trader bought. | With the info |
 
 Every coin case credits CoinGecko right under its figures ("Data provided by CoinGecko", linked), on its own page and
 inside every embed; a perps case credits Hyperliquid the same way.
@@ -92,7 +94,9 @@ Two details that matter for memecoins:
 
 Free Demo keys work (`COINGECKO_PLAN=demo`): a token's own OHLCV is a paid endpoint, so a Demo key reads the same bars
 from the token's most liquid pool (`/onchain/networks/solana/pools/{pool}/ohlcv`, priced as the token). Pro and Analyst
-keys use `pro-api` (`COINGECKO_PLAN=pro`) and fall back to the pool if the plan refuses token OHLCV.
+keys use `pro-api` (`COINGECKO_PLAN=pro`) and fall back to the pool if the plan refuses token OHLCV. The holders chart
+is a paid read (Analyst and up): on a Demo key the page shows the holders now without the change since the trade, and
+when the info cannot be read at all the block stays hidden.
 
 ## How Solana is used
 
@@ -174,7 +178,7 @@ npm run dev                   # http://127.0.0.1:4321
 | `npm run cases` | Rebuilds `src/case/trades.json` from `data/cases.seed.json` and CoinGecko candles |
 | `npm run stills` | Renders each case's picture (link previews, the front page); `-- --front` renders the straight-on Telegram picture |
 | `npm run build` then `npm run preview` | The production build on a local Cloudflare Worker |
-| `npm test` | The CoinGecko client's tests, offline: Demo pool path, Pro fallback, rate limits, redirects refused, mint checks |
+| `npm test` | The CoinGecko client's tests, offline: Demo pool path, Pro fallback, holders now and at the trade, rate limits, redirects refused, mint checks |
 | `npm run check` | Type check |
 
 Deploying to your own Cloudflare account:
@@ -196,7 +200,7 @@ flowchart LR
     K[six keys<br/>real links] --> P[pnl.meme<br/>trade, follow, copy]
   end
   subgraph Worker[Cloudflare Worker]
-    D["/api/market/token|ohlcv/{mint}"] --> E[(edge cache<br/>10 s / 60 s)]
+    D["/api/market/token|ohlcv|holders/{mint}"] --> E[(edge cache<br/>10 s / 60 s / 5 min)]
     S[static site<br/>Astro]
   end
   E -->|x-cg-pro-api-key| G[CoinGecko<br/>on-chain API]

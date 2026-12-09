@@ -1,7 +1,7 @@
 // CoinGecko onchain API: the one market source of the live cases.
 //
 // Runs server-side only (the Cloudflare Worker in production, the dev server's middleware locally): the API key never
-// reaches a browser. Two reads, both on CoinGecko's onchain (GeckoTerminal) endpoints for Solana:
+// reaches a browser. Three reads, all on CoinGecko's onchain (GeckoTerminal) endpoints for Solana:
 //
 //   token(mint)        /onchain/networks/solana/tokens/{mint}
 //                      price, market cap (FDV when the market cap is not reported), 24h volume, name, symbol, logo
@@ -9,6 +9,8 @@
 //                      the token's own candles, across its most liquid pool (it follows a pump.fun coin through
 //                      graduation), `before_timestamp` for history. On a Demo key (token OHLCV is paid), or when a
 //                      plan refuses it: /onchain/networks/solana/pools/{top pool}/ohlcv/{timeframe}?token={mint}
+//   holders(mint, t)   /onchain/networks/solana/tokens/{mint}/info and /tokens/{mint}/holders_chart
+//                      holders now and at the trade, the top-10 share, GeckoTerminal's score, mint and freeze authority
 //
 // Every address is checked against Solana's base58 form before it goes into a path. Every answer is parsed field by
 // field: a field that is missing or not a number is reported absent, never guessed. Errors never carry the key or an
@@ -99,6 +101,66 @@ export async function topPool(cfg: CoinGeckoConfig, mint: string): Promise<strin
   const address = id.startsWith("solana_") ? id.slice("solana_".length) : "";
   if (!isMint(address)) throw new CoinGeckoError(404, "CoinGecko lists no pool for this token");
   return address;
+}
+
+/** Who holds the coin now, and how many held it at a given time: CoinGecko's token info and holders chart */
+export type HolderRead = {
+  mint: string;
+  holders: number | null;
+  /** share of the supply the ten largest holders hold, percent */
+  top10Pct: number | null;
+  /** GeckoTerminal's 0-100 score of the token */
+  score: number | null;
+  /** "renounced", "held", or null when CoinGecko does not state it */
+  mintAuthority: "renounced" | "held" | null;
+  freezeAuthority: "renounced" | "held" | null;
+  /** the holder count nearest the asked time, and when it was counted (ms); null when the chart is not served */
+  then: { count: number; at: number } | null;
+  at: number;
+};
+
+const percent = (v: unknown) => { const n = num(v); return n !== null && n >= 0 && n <= 100 ? n : null; };
+const whole = (v: unknown) => { const n = num(v); return n !== null && Number.isSafeInteger(n) && n >= 0 ? n : null; };
+const authority = (v: unknown): HolderRead["mintAuthority"] => {
+  const s = typeof v === "string" ? v.trim() : "";
+  return s.toLowerCase() === "no" ? "renounced" : s.toLowerCase() === "yes" || isMint(s) ? "held" : null;
+};
+
+/**
+ * holders(mint, since): /onchain/networks/solana/tokens/{mint}/info for the holders, the top-10 share, the score and the
+ * authorities, and /tokens/{mint}/holders_chart for the count nearest `since` (7 days of points, or 30 when `since` is
+ * older). The chart is a paid read: on a Demo key, or when it fails, `then` is null and the rest still answers.
+ */
+export async function holders(cfg: CoinGeckoConfig, mint: string, since: number, now = Date.now()): Promise<HolderRead> {
+  if (!isMint(mint)) throw new CoinGeckoError(400, "not a Solana address");
+  const path = `/onchain/networks/solana/tokens/${encodeURIComponent(mint)}`;
+  const body = (await get(cfg, `${path}/info`)) as { data?: { attributes?: Record<string, unknown> } };
+  const a = body.data?.attributes ?? {};
+  if (a.address !== mint) throw new CoinGeckoError(502, "CoinGecko answered for another token");
+  const h = (a.holders ?? {}) as { count?: unknown; distribution_percentage?: { top_10?: unknown } };
+  let then: HolderRead["then"] = null;
+  if (Number.isFinite(since) && since > 0 && since < now) {
+    try {
+      const days = now - since > 6.5 * 86_400_000 ? 30 : 7;
+      const chart = (await get(cfg, `${path}/holders_chart?days=${days}`)) as { data?: { attributes?: { token_holders_list?: unknown[] } } };
+      for (const row of chart.data?.attributes?.token_holders_list ?? []) {
+        if (!Array.isArray(row)) continue;
+        const t = typeof row[0] === "string" ? Date.parse(row[0]) : NaN, n = whole(row[1]);
+        if (!Number.isFinite(t) || n === null) continue;
+        if (then === null || Math.abs(t - since) < Math.abs(then.at - since)) then = { count: n, at: t };
+      }
+    } catch { /* a Demo key, or the chart did not answer: the count at the trade stays unknown */ }
+  }
+  return {
+    mint,
+    holders: whole(h.count),
+    top10Pct: percent(h.distribution_percentage?.top_10),
+    score: percent(a.gt_score),
+    mintAuthority: authority(a.mint_authority),
+    freezeAuthority: authority(a.freeze_authority),
+    then,
+    at: now,
+  };
 }
 
 export async function ohlcv(
