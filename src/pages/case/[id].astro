@@ -65,7 +65,6 @@ const live = c.t.board === "perps" ? "Follows the position on Hyperliquid while 
               <div><dt>GT score</dt><dd data-f="score">—</dd><dd class="cs-sub">out of 100</dd></div>
             </dl>
             <p class="cs-note" data-f="auth"></p>
-            <p class="cs-note cs-credit">Holder data provided by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko</a></p>
           </section>
         )}
         <h2 id="cs-share" class="cs-t">Pass it on</h2>
@@ -135,6 +134,7 @@ const live = c.t.board === "perps" ? "Follows the position on Hyperliquid while 
   .cs-coin .cs-facts dd[data-tone="up"], .cs-coin p[data-tone="up"] { color: var(--color-accent); }
   .cs-coin .cs-facts dd[data-tone="down"], .cs-coin p[data-tone="down"] { color: var(--color-neg); }
   .cs-coin p[data-f="auth"]:empty { display: none; }
-  .cs-credit a { color: inherit; }
+  /* a <button> shrinks to its label where an <a> fills its row: every way out is the panel's full width */
+  .cs-ways .cs-way { width: 100%; }
   @media (max-width: 700px) { .cs-out { flex-basis: 100%; } }
 </style>
