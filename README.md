@@ -20,6 +20,11 @@
 </p>
 
 <p align="center">
+  <img src="docs/media/case-replay.gif" alt="The embedded case plays Aurelius's STONK buy from its entry, then lands on the live figure from CoinGecko; the line under it waits and then reads the same figure" width="320" /><br />
+  <sub>The embed in motion, recorded on cases.pnl.social on 11 December: the case plays the trade from its entry, then lands on CoinGecko's live market cap, and the line under it names that same figure.</sub>
+</p>
+
+<p align="center">
   <img src="docs/media/case-page-live.png" alt="Aurelius's STONK buy on its own page, marked to CoinGecko's market cap, with its one-line reading, the CoinGecko credit under it, and the coin since the trade: holders, top-10 share, GeckoTerminal score" width="720" /><br />
   <sub>Aurelius's STONK buy at <a href="https://cases.pnl.social/case/pump-aurelius-stonk">cases.pnl.social</a>, marked to CoinGecko's market cap on 10 December (10:06 UTC: up $161K, +38%). Under the case: what the trade means, in one line that moves with the market. Beside it: the coin since the trade, and the ways to pass the case on.</sub>
 </p>
