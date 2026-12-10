@@ -193,15 +193,16 @@ if (root) {
         const followed = (trade.board === "perps" && shown?.trader.startsWith("perps:")) || (trade.board !== "perps" && !!trade.mint && !!trade.gecko && trade.side === "buy");
         // while the opening replay runs the case shows the trade on its way: the sentence names no figure until it lands
         const atRead = () => `At PNL's read on ${day(trade.at)}: ${meaning(trade)}`;
-        if (followed && said) said.textContent = "Replaying the trade from its entry. Its figures follow when it lands.";
+        if (followed && said) said.textContent = "The case plays the trade from its entry, then follows it live.";
         let latest: LiveNow | null = null, landed = false, closed = false;
         const say = () => {
           if (!said || !landed) return;
           said.textContent = closed ? `${atRead()} The position has closed since.` : latest ? meaning(trade, latest) : atRead();
         };
         void kc.landed.then(() => { landed = true; say(); });
-        // a live reading stops the replay (kc.live): the case shows that figure at once, so the sentence follows it at once
-        const live = (n: LiveNow) => { kc.live(n); latest = n; landed = true; say(); };
+        // a reading that comes before the case has landed waits: the case may still be replaying the trade, and the
+        // sentence never names a figure the case is not showing
+        const live = (n: LiveNow) => { kc.live(n); latest = n; say(); };
         if (trade.board === "perps" && shown?.trader.startsWith("perps:") && (trade.side === "long" || trade.side === "short")) {
           // what the page says about the position follows what Hyperliquid says: live while the trader holds it; once it is
           // gone, the case stays the trade as PNL read it, and the page and its sentence say so, with the read's day
