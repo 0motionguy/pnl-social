@@ -200,7 +200,8 @@ if (root) {
           said.textContent = closed ? `${atRead()} The position has closed since.` : latest ? meaning(trade, latest) : atRead();
         };
         void kc.landed.then(() => { landed = true; say(); });
-        const live = (n: LiveNow) => { kc.live(n); latest = n; if (landed) say(); };
+        // a live reading stops the replay (kc.live): the case shows that figure at once, so the sentence follows it at once
+        const live = (n: LiveNow) => { kc.live(n); latest = n; landed = true; say(); };
         if (trade.board === "perps" && shown?.trader.startsWith("perps:") && (trade.side === "long" || trade.side === "short")) {
           // what the page says about the position follows what Hyperliquid says: live while the trader holds it; once it is
           // gone, the case stays the trade as PNL read it, and the page and its sentence say so, with the read's day
