@@ -191,9 +191,14 @@ if (root) {
         // replay runs, the case still shows the trade on its way, so the sentence waits and then names the latest reading
         // until then the sentence says it is the read, so it never passes for the figure the replay is showing
         const followed = (trade.board === "perps" && shown?.trader.startsWith("perps:")) || (trade.board !== "perps" && !!trade.mint && !!trade.gecko && trade.side === "buy");
-        if (followed && said) said.textContent = `At PNL's read on ${day(trade.at)}: ${meaning(trade)}`;
-        let latest: LiveNow | null = null, landed = false;
-        const say = () => { if (said && latest) said.textContent = meaning(trade, latest); };
+        // while the opening replay runs the case shows the trade on its way: the sentence names no figure until it lands
+        const atRead = () => `At PNL's read on ${day(trade.at)}: ${meaning(trade)}`;
+        if (followed && said) said.textContent = "Replaying the trade from its entry. Its figures follow when it lands.";
+        let latest: LiveNow | null = null, landed = false, closed = false;
+        const say = () => {
+          if (!said || !landed) return;
+          said.textContent = closed ? `${atRead()} The position has closed since.` : latest ? meaning(trade, latest) : atRead();
+        };
         void kc.landed.then(() => { landed = true; say(); });
         const live = (n: LiveNow) => { kc.live(n); latest = n; if (landed) say(); };
         if (trade.board === "perps" && shown?.trader.startsWith("perps:") && (trade.side === "long" || trade.side === "short")) {
@@ -203,7 +208,7 @@ if (root) {
           const held = (open: boolean) => {
             if (note) note.dataset.state = open ? "open" : "closed";
             if (noteText) noteText.textContent = open ? "Live. Follows the open position on Hyperliquid." : `Closed since PNL's read on ${day(trade.at)}. The case shows the trade as it was read.`;
-            if (!open && said) said.textContent = `At PNL's read on ${day(trade.at)}: ${meaning(trade)} The position has closed since.`;
+            if (!open) { closed = true; say(); }
           };
           followPerps({ wallet: shown.trader.slice("perps:".length), coin: trade.coin, side: trade.side }, live, held);
         } else if (trade.board !== "perps" && trade.mint && trade.gecko && trade.side === "buy") {
