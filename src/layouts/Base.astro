@@ -1,9 +1,11 @@
 ---
 // The page frame: PNL's head, a one-line bar with the mark, the page, a foot that names the market data's source.
+// A page that credits its source by the data itself (`credited`: a case's page, "Data provided by CoinGecko" under the
+// case) has no foot, so the source is named once.
 import Head from "../components/Head.astro";
 import { HOME } from "../case/keys-cases";
-interface Props { title: string; description: string; image?: string; url?: string; discord?: string }
-const p = Astro.props;
+interface Props { title: string; description: string; image?: string; url?: string; discord?: string; credited?: boolean }
+const { credited = false, ...p } = Astro.props;
 ---
 <!doctype html>
 <html lang="en">
@@ -19,9 +21,11 @@ const p = Astro.props;
     </nav>
   </header>
   <slot />
-  <footer class="pg-foot">
-    <p>Market data <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">powered by CoinGecko</a>. Perps positions from Hyperliquid's public API.</p>
-  </footer>
+  {!credited && (
+    <footer class="pg-foot">
+      <p>Market data <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">powered by CoinGecko</a>. Perps positions from Hyperliquid's public API.</p>
+    </footer>
+  )}
   <script is:inline define:vars={{ home: HOME }}>
     // Share links and embed code that name this site use the address the page is served from, so what a visitor copies
     // works wherever the site runs (your Worker, a preview, localhost).

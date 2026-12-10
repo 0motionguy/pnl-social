@@ -5,8 +5,15 @@
 // any site (/embed/case/<id>, the one frameable page).
 import Base from "../../layouts/Base.astro";
 import { HOME, SHOWN, caseViews, discordEmbed, type ShownTrade } from "../../case/keys-cases";
-import { meaning } from "../../showcase/cases";
+import { day, meaning } from "../../showcase/cases";
 import "../../styles/case-keys.css";
+// the ways out wear the same icon family as the case's own keys (Phosphor, fill)
+import xIcon from "@phosphor-icons/core/assets/fill/x-logo-fill.svg?raw";
+import tgIcon from "@phosphor-icons/core/assets/fill/telegram-logo-fill.svg?raw";
+import dcIcon from "@phosphor-icons/core/assets/fill/discord-logo-fill.svg?raw";
+import outIcon from "@phosphor-icons/core/assets/fill/arrow-up-right-fill.svg?raw";
+import copyIcon from "@phosphor-icons/core/assets/fill/copy-fill.svg?raw";
+import codeIcon from "@phosphor-icons/core/assets/fill/code-fill.svg?raw";
 
 export function getStaticPaths() {
   return SHOWN.map((s) => ({ params: { id: s.id } }));
@@ -14,8 +21,8 @@ export function getStaticPaths() {
 const { id } = Astro.params;
 const c = caseViews("case").find((x) => x.id === id)!;
 const page = `${HOME}/case/${c.id}`;
-// the result is the trade as PNL read it; the case itself is live, so the title says which figure it names
-const title = `${c.t.handle} · ${c.what} · ${c.res} at PNL's read`;
+// the result is the trade as PNL read it; the case itself is live, so the title says which figure it names, and when
+const title = `${c.t.handle} · ${c.what} · ${c.res} at PNL's read, ${day(c.t.at)}`;
 const blurb = `${c.t.handle}'s ${c.what} on PNL. Trade it, follow and copy the trader.`;
 const text = `${c.t.handle} ${c.what}: ${c.res} on PNL`;
 const embed = `<iframe src="${HOME}/embed/case/${c.id}" width="420" height="700" style="border:0;max-width:100%" loading="lazy" allow="clipboard-write; web-share" title="${c.t.handle}'s PNL case"></iframe>`;
@@ -26,9 +33,11 @@ const tg = `https://t.me/share/url?${new URLSearchParams({ url: page, text })}`;
 // A Solana coin case also shows who holds the coin now against the trade (coin-holders.ts), from CoinGecko.
 const st = c.t as ShownTrade;
 const coin = st.board !== "perps" && st.mint && st.gecko ? { mint: st.mint, since: Date.parse(st.at) } : null;
-const live = c.t.board === "perps" ? "Follows the position on Hyperliquid while the trader holds it." : "Live. Marked to the coin's market cap from CoinGecko, every 10 seconds.";
+// A coin case credits CoinGecko once, under the case ("Data provided by CoinGecko"), so neither this line nor the page
+// foot names it again.
+const live = c.t.board === "perps" ? "Follows the position on Hyperliquid while the trader holds it." : "Live. Marked to the coin's market cap every 10 seconds.";
 ---
-<Base title={title} description={blurb} image={`${HOME}/case/still/${c.id}.png`} url={page} discord={discordEmbed(c.id)}>
+<Base title={title} description={blurb} image={`${HOME}/case/still/${c.id}.png`} url={page} discord={discordEmbed(c.id)} credited>
   <main class="kc-page cs" aria-labelledby="cs-h">
     <h1 id="cs-h" class="kc-h">{c.t.handle}'s case</h1>
     <div class="kc-row" data-kc-root>
@@ -68,15 +77,17 @@ const live = c.t.board === "perps" ? "Follows the position on Hyperliquid while 
           </section>
         )}
         <h2 id="cs-share" class="cs-t">Pass it on</h2>
-        <ul class="cs-ways">
-          <li><a class="cs-way" href={x} target="_blank" rel="noopener" data-here>Post on X</a></li>
-          <li><a class="cs-way" href={tg} target="_blank" rel="noopener" data-here>Send on Telegram</a></li>
-          <li><button class="cs-way" type="button" data-copy={page} data-done="Link copied" data-here>Copy link for Discord</button></li>
+        <ul class="cs-ways cs-edge">
+          <li><a class="cs-way" href={x} target="_blank" rel="noopener" data-here><i class="cs-ic" aria-hidden="true" set:html={xIcon} /><span>Post on X</span><i class="cs-go" aria-hidden="true" set:html={outIcon} /></a></li>
+          <li><a class="cs-way" href={tg} target="_blank" rel="noopener" data-here><i class="cs-ic tg" aria-hidden="true" set:html={tgIcon} /><span>Send on Telegram</span><i class="cs-go" aria-hidden="true" set:html={outIcon} /></a></li>
+          <li><button class="cs-way" type="button" data-copy={page} data-done="Link copied" data-here><i class="cs-ic dc" aria-hidden="true" set:html={dcIcon} /><span data-label>Copy link for Discord</span><i class="cs-go" aria-hidden="true" set:html={copyIcon} /></button></li>
         </ul>
         <h2 class="cs-t">Put the case on your site</h2>
         <p class="cs-note">The case itself, keys and all. Each key opens PNL in a new tab.</p>
-        <pre class="cs-code"><code data-here>{embed}</code></pre>
-        <button class="cs-way cs-copy" type="button" data-copy={embed} data-done="Code copied" data-here>Copy embed code</button>
+        <div class="cs-embed">
+          <pre class="cs-code"><code data-here>{embed}</code></pre>
+          <button class="cs-way cs-copy" type="button" data-copy={embed} data-done="Code copied" data-here><i class="cs-ic" aria-hidden="true" set:html={codeIcon} /><span data-label>Copy embed code</span><i class="cs-go" aria-hidden="true" set:html={copyIcon} /></button>
+        </div>
         <p class="kc-h" aria-live="polite" data-cs-say></p>
       </aside>
     </div>
@@ -89,12 +100,14 @@ const live = c.t.board === "perps" ? "Follows the position on Hyperliquid while 
     if (holdersBlock) void showHolders(holdersBlock);
     const say = document.querySelector<HTMLElement>("[data-cs-say]");
     for (const b of document.querySelectorAll<HTMLButtonElement>("button[data-copy]")) {
-      const label = b.textContent ?? "";
+      // only the label changes, so the button keeps its icons
+      const lab = b.querySelector<HTMLElement>("[data-label]") ?? b;
+      const label = lab.textContent ?? "";
       let back = 0;
       b.addEventListener("click", async () => {
-        try { await navigator.clipboard.writeText(b.dataset.copy ?? ""); b.textContent = b.dataset.done ?? "Copied"; if (say) say.textContent = b.dataset.done ?? "Copied"; }
-        catch { b.textContent = "Select and copy"; }
-        clearTimeout(back); back = window.setTimeout(() => { b.textContent = label; if (say) say.textContent = ""; }, 1600);
+        try { await navigator.clipboard.writeText(b.dataset.copy ?? ""); lab.textContent = b.dataset.done ?? "Copied"; if (say) say.textContent = b.dataset.done ?? "Copied"; }
+        catch { lab.textContent = "Select and copy"; }
+        clearTimeout(back); back = window.setTimeout(() => { lab.textContent = label; if (say) say.textContent = ""; }, 1600);
       });
     }
   </script>
@@ -110,14 +123,33 @@ const live = c.t.board === "perps" ? "Follows the position on Hyperliquid while 
   .cs-live i { flex: none; margin-top: calc((1lh - 8px) / 2); width: 8px; height: 8px; border-radius: 50%; background: var(--color-accent); box-shadow: 0 0 0 4px color-mix(in oklab, var(--color-accent) 22%, transparent); }
   /* the green dot is for a case that is live; a position not yet read, or closed, gets a plain one */
   .cs-live:not([data-state="open"]) i { background: var(--color-ink-3, #6b6b74); box-shadow: none; }
-  .cs-t { margin: var(--space-md) 0 0; font-size: var(--text-body); font-weight: 600; color: var(--color-ink); }
+  /* the panel's headings in the case's own display face, upright caps as the case sets its names */
+  .cs-t { margin: var(--space-md) 0 0; font-family: "PNL Case Display", "Anton", var(--font-sans); font-weight: 400; font-size: 1.375rem; line-height: 1.05; letter-spacing: 0.015em; text-transform: uppercase; color: var(--color-ink); }
   .cs-note { margin: 0; font-size: var(--text-small); color: var(--color-ink-2); }
-  .cs-ways { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-xs); }
-  .cs-way { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 var(--space-md); border-radius: 10px; border: 1px solid var(--color-line, rgba(12, 12, 16, 0.12)); background: var(--color-paper-2, transparent); color: var(--color-ink); font: inherit; font-weight: 600; font-size: var(--text-small); text-decoration: none; cursor: var(--cur-link, pointer); transition: background-color 150ms ease, transform 100ms ease; touch-action: manipulation; }
-  @media (hover: hover) and (pointer: fine) { .cs-way:hover { background: var(--color-paper-3, rgba(12, 12, 16, 0.05)); } }
-  .cs-way:active { transform: scale(0.98); }
-  .cs-way:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
-  .cs-code { margin: 0; padding: var(--space-sm); border-radius: 10px; background: var(--color-paper-3, rgba(12, 12, 16, 0.05)); font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.75rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--color-ink-2); user-select: all; }
+  /* the ways out: one block on the case's blue and red edge, as the holder strip is, a row a way, each the block's width */
+  .cs-ways { list-style: none; margin: 0; padding: 3px 0 0; position: relative; border-radius: 12px; background: var(--color-paper-2); overflow: hidden; }
+  .cs-edge::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: linear-gradient(90deg, #0b2a7a 0 62%, #d6001c 62% 100%); }
+  .cs-ways li + li { border-top: 1px solid var(--color-rule); }
+  .cs-way { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 0 var(--space-md); border: 0; border-radius: 0; background: transparent; color: var(--color-ink); font: inherit; font-weight: 600; font-size: var(--text-small); text-align: left; text-decoration: none; cursor: var(--cur-link, pointer); transition: background-color 150ms ease; touch-action: manipulation; }
+  .cs-way > span { flex: 1; min-width: 0; }
+  .cs-ic, .cs-go { flex: none; display: grid; place-items: center; font-style: normal; }
+  .cs-ic svg { width: 20px; height: 20px; }
+  .cs-go svg { width: 15px; height: 15px; }
+  .cs-ic.tg { color: #229ed9; }
+  .cs-ic.dc { color: #5865f2; }
+  .cs-go { color: var(--color-ink-3); transition: color 150ms ease, translate 150ms ease; }
+  @media (hover: hover) and (pointer: fine) {
+    .cs-way:hover { background: var(--color-paper-3); }
+    .cs-way:hover .cs-go { color: var(--color-ink); }
+    a.cs-way:hover .cs-go { translate: 2px -2px; }
+  }
+  .cs-way:active { background: var(--color-paper-3); }
+  .cs-way:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -2px; border-radius: 12px; }
+  /* the embed: the code on a recessed ground, its copy row under it, one block */
+  .cs-embed { border-radius: 12px; background: var(--color-paper-2); overflow: hidden; }
+  .cs-embed .cs-copy { border-top: 1px solid var(--color-rule); }
+  .cs-code { margin: 0; padding: var(--space-sm) var(--space-md); background: var(--color-paper-3); font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.75rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--color-ink-2); user-select: all; }
+  .cs-code::selection, .cs-code ::selection { background: var(--color-accent-soft); color: var(--color-ink); }
   /* the coin since the trade: three figures in a row, a line of context under each */
   .cs-coin { display: grid; gap: var(--space-xs); }
   .cs-coin[hidden] { display: none; }
@@ -134,7 +166,5 @@ const live = c.t.board === "perps" ? "Follows the position on Hyperliquid while 
   .cs-coin .cs-facts dd[data-tone="up"], .cs-coin p[data-tone="up"] { color: var(--color-accent); }
   .cs-coin .cs-facts dd[data-tone="down"], .cs-coin p[data-tone="down"] { color: var(--color-neg); }
   .cs-coin p[data-f="auth"]:empty { display: none; }
-  /* a <button> shrinks to its label where an <a> fills its row: every way out is the panel's full width */
-  .cs-ways .cs-way { width: 100%; }
   @media (max-width: 700px) { .cs-out { flex-basis: 100%; } }
 </style>
